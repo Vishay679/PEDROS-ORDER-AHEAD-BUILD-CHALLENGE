@@ -1,0 +1,24 @@
+Pedros Plan
+Day 1) Phase 1 - 
+Problem definition and understanding.
+problem: users want to know when the food is ready but dont want to download an app for this simple purpose.
+need software to handle the communication between the customer, chef and manager to manage each order and inform the customer.
+
+Build: Mobile + pc web app (no standalone app). 2 shops and 3 users. 
+3 users and use cases:
+a) Thandi, customer: mid-range Android phone, patchy data, won't install an app or create an account, wants to know when to walk to the counter.
+
+b) Sipho, kitchen:  tablet nearby. He needs to know what to cook next without reading much or having to touch the screen.
+
+c) Priya, store manager: updates the menu, marks items sold out, and wants a quick summary at closing time. summary (sales made etc..)
+
+  Building steps (already defined in the brief)
+(nice to have is easy to implement once the fundamentals are built)
+
+Work on building the backend first then work on frontend and cohesion in day 2. Since we will work with a database there needs to be security measures (sql injections... sanitize all inputs.. user enters -1 items and gets a refund... etc) rate limiting..
+
+
+Work on the database and database structure, define the tables and datatypes and how each thing needs to be stored.
+
+
+
