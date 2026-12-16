@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from app.api import stores
+from app.api import menu
 
 # Create the FastAPI application
 app = FastAPI(
@@ -9,6 +10,7 @@ app = FastAPI(
 )
 
 app.include_router(stores.router)
+app.include_router(menu.router)
 
 # Root endpoint
 @app.get("/")
