@@ -18,9 +18,11 @@ class OrderItemCreate(BaseModel):
 
 
 class OrderCreate(BaseModel):
-    # Only a first name is asked for, so keep it short.
-    customer_name: str = Field(min_length=1, max_length=50)
-    mobile_number: str = Field(min_length=10, max_length=20)
+    # Only a first name is asked for, so keep it short. There is no
+    # min_length here on purpose: the validators below give a friendlier
+    # message than Pydantic's "String should have at least 10 characters".
+    customer_name: str = Field(max_length=50)
+    mobile_number: str = Field(max_length=20)
 
     # Generated once by the browser when the checkout page opens.
     # If "Place order" is tapped twice, both requests carry the same key,

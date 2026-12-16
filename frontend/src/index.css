@@ -1,0 +1,228 @@
+/* Plain CSS, mobile first. No CSS framework, to keep the download small
+   for Thandi's patchy data. */
+
+:root {
+  --red: #c8102e;
+  --red-dark: #9b0c23;
+  --cream: #fff8ef;
+  --ink: #1f1a17;
+  --muted: #6f655e;
+  --line: #eadfd3;
+  --green: #1f8a4c;
+  --amber: #c77700;
+  --card: #ffffff;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--cream);
+  line-height: 1.4;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3 { line-height: 1.15; }
+a { color: var(--red); }
+input, select, button { font: inherit; }
+
+input, select {
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #cdbfb2;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 1rem; /* 16px stops phones zooming in on focus */
+}
+input:focus, select:focus, button:focus-visible { outline: 3px solid #f4b400; outline-offset: 1px; }
+label { display: block; font-weight: 600; margin: 0.8rem 0; }
+label input, label select { margin-top: 0.3rem; font-weight: 400; }
+
+.page { padding: 1rem; max-width: 1100px; margin: 0 auto; }
+.narrow { max-width: 560px; }
+.muted { color: var(--muted); }
+.small { font-size: 0.875rem; }
+.error { color: #b00020; font-weight: 600; }
+
+.button {
+  display: inline-block;
+  border: 0;
+  border-radius: 12px;
+  padding: 0.75rem 1.1rem;
+  background: var(--red);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.button:disabled { background: #c9b8ae; cursor: not-allowed; }
+.button.big { width: 100%; padding: 1rem; font-size: 1.1rem; margin-top: 0.5rem; }
+.button.small { padding: 0.45rem 0.8rem; font-size: 0.9rem; }
+.link-button { background: none; border: 0; color: var(--red); font-weight: 600; cursor: pointer; padding: 0.4rem; }
+
+/* ---------- Home ---------- */
+.brand-header { background: var(--red); color: #fff; margin: -1rem -1rem 1rem; padding: 1.6rem 1rem; }
+.brand-header h1 { margin: 0 0 0.3rem; font-size: 2rem; }
+.brand-header h1 span { font-weight: 400; }
+.brand-header p { margin: 0; opacity: 0.95; }
+.store-list { display: grid; gap: 0.75rem; }
+.store-button {
+  display: flex; flex-direction: column; gap: 0.2rem;
+  padding: 1.1rem; border-radius: 14px; background: var(--card);
+  border: 2px solid var(--line); text-decoration: none; color: var(--ink);
+}
+.store-button strong { font-size: 1.3rem; }
+.store-button span { color: var(--muted); }
+.last-order {
+  display: block; padding: 0.9rem 1rem; border-radius: 12px; margin-bottom: 0.5rem;
+  background: #fff3cd; color: var(--ink); text-decoration: none;
+}
+.staff-links { margin-top: 2.5rem; color: var(--muted); }
+.staff-links summary { cursor: pointer; }
+
+/* ---------- Menu & cart ---------- */
+.top-bar { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; }
+.top-bar a { font-size: 1.5rem; text-decoration: none; padding: 0.2rem 0.5rem; }
+.top-bar h1 { margin: 0; font-size: 1.4rem; }
+.category-chips {
+  display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.5rem 0;
+  position: sticky; top: 0; background: var(--cream); z-index: 1;
+}
+.category-chips a {
+  white-space: nowrap; padding: 0.45rem 0.85rem; border-radius: 999px;
+  background: #fff; border: 1px solid var(--line); text-decoration: none; color: var(--ink); font-size: 0.9rem;
+}
+.menu-category { scroll-margin-top: 3.5rem; }
+.menu-category h2 { font-size: 1.15rem; margin: 1.3rem 0 0.5rem; }
+.menu-item {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 0.8rem 0; border-bottom: 1px solid var(--line);
+}
+.menu-item strong { display: block; }
+.menu-item p { margin: 0.15rem 0; }
+.menu-item .price { font-weight: 700; color: var(--red-dark); }
+.menu-item.sold-out { opacity: 0.5; }
+.menu-item.sold-out .price { color: var(--muted); }
+.add-button {
+  min-width: 4.5rem; min-height: 2.75rem; border-radius: 10px;
+  border: 2px solid var(--red); background: #fff; color: var(--red); font-weight: 700; cursor: pointer;
+}
+.stepper { display: flex; align-items: center; gap: 0.4rem; }
+.stepper button {
+  width: 2.75rem; height: 2.75rem; border-radius: 10px; border: 0;
+  background: var(--red); color: #fff; font-size: 1.3rem; font-weight: 700; cursor: pointer;
+}
+.stepper button:disabled { background: #c9b8ae; }
+.stepper span { min-width: 1.6rem; text-align: center; font-weight: 700; font-size: 1.1rem; }
+
+.with-cart-bar { padding-bottom: 6rem; }
+.cart-bar {
+  position: fixed; left: 0.75rem; right: 0.75rem; bottom: 0.75rem; max-width: 536px; margin: 0 auto;
+  display: flex; justify-content: space-between; padding: 1rem 1.2rem; border: 0; border-radius: 14px;
+  background: var(--red); color: #fff; font-size: 1.05rem; font-weight: 600; cursor: pointer;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+}
+.sheet-backdrop { position: fixed; inset: 0; background: rgb(0 0 0 / 0.45); display: flex; align-items: flex-end; z-index: 10; }
+.sheet {
+  background: var(--cream); width: 100%; max-width: 560px; margin: 0 auto; max-height: 92vh; overflow-y: auto;
+  border-radius: 18px 18px 0 0; padding: 1rem 1rem 1.5rem;
+}
+.sheet-header { display: flex; justify-content: space-between; align-items: center; }
+.sheet-header h2 { margin: 0; }
+.cart-line { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
+.cart-total { display: flex; justify-content: space-between; font-size: 1.15rem; margin: 0.8rem 0 0.2rem; }
+
+/* ---------- Tracking ---------- */
+.status-card { border-radius: 18px; padding: 1.4rem 1.2rem; text-align: center; background: #fff; border: 2px solid var(--line); }
+.status-card h2 { margin: 0.6rem 0 0.4rem; font-size: 1.5rem; }
+.status-card p { margin: 0; }
+.order-number-label { color: var(--muted); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.08em; }
+.order-number { font-size: 3.2rem; font-weight: 800; letter-spacing: 0.03em; }
+.status-preparing { border-color: var(--amber); }
+.status-ready { background: var(--green); border-color: var(--green); color: #fff; animation: pulse 1.6s ease-in-out infinite; }
+.status-ready .order-number-label { color: #e5ffe9; }
+.status-collected { opacity: 0.8; }
+@keyframes pulse { 50% { transform: scale(1.02); } }
+@media (prefers-reduced-motion: reduce) { .status-ready { animation: none; } }
+
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; padding: 0; margin: 1rem 0 0.5rem; gap: 0.3rem; }
+.steps li { text-align: center; font-size: 0.8rem; padding-top: 0.5rem; border-top: 5px solid var(--line); color: var(--muted); }
+.steps li.done { border-color: var(--red); color: var(--ink); font-weight: 600; }
+.receipt { background: #fff; border-radius: 14px; padding: 0.4rem 1rem 0.8rem; margin-top: 1rem; border: 1px solid var(--line); }
+.receipt p { display: flex; justify-content: space-between; gap: 1rem; margin: 0.4rem 0; }
+
+/* ---------- PIN ---------- */
+.pin-page { text-align: center; padding-top: 3rem; }
+.pin-store { font-size: 1.3rem; font-weight: 700; color: var(--red); }
+.pin-input { font-size: 2.2rem; text-align: center; letter-spacing: 0.6em; max-width: 14rem; display: block; margin: 0.5rem auto; }
+
+/* ---------- Kitchen (tablet, read from a distance) ---------- */
+.kitchen { padding: 0.75rem; min-height: 100vh; background: #f3ece4; }
+.kitchen-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+.kitchen-header h1 { margin: 0; font-size: 1.5rem; }
+.kitchen-header div { display: flex; align-items: center; gap: 0.75rem; }
+.kitchen-columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-top: 0.75rem; }
+@media (max-width: 760px) { .kitchen-columns { grid-template-columns: 1fr; } }
+.kitchen-column { background: #fff; border-radius: 14px; padding: 0.6rem; border-top: 8px solid var(--red); }
+.column-preparing { border-top-color: var(--amber); }
+.column-ready { border-top-color: var(--green); }
+.kitchen-column h2 { margin: 0.2rem 0 0.6rem; font-size: 1.3rem; display: flex; justify-content: space-between; }
+.count { background: var(--ink); color: #fff; border-radius: 999px; padding: 0 0.6rem; font-size: 1rem; }
+.empty { text-align: center; padding: 1.5rem 0; }
+.ticket { border: 2px solid var(--line); border-radius: 12px; padding: 0.7rem; margin-bottom: 0.7rem; }
+.ticket-top { display: flex; justify-content: space-between; align-items: baseline; }
+.ticket-number { font-size: 2rem; font-weight: 800; }
+.ticket-age { font-weight: 700; color: var(--muted); }
+.ticket-age.slow { color: var(--amber); }
+.ticket-age.late { color: #fff; background: #b00020; padding: 0.1rem 0.5rem; border-radius: 6px; }
+.ticket-items { list-style: none; padding: 0; margin: 0.4rem 0; font-size: 1.25rem; }
+.ticket-items li { padding: 0.15rem 0; }
+.ticket-name { margin: 0.2rem 0 0.6rem; color: var(--muted); }
+.ticket-button {
+  width: 100%; min-height: 4rem; border: 0; border-radius: 12px; cursor: pointer;
+  background: var(--red); color: #fff; font-size: 1.35rem; font-weight: 800;
+}
+.column-preparing .ticket-button { background: var(--green); }
+.column-ready .ticket-button { background: var(--ink); }
+.ticket-button:disabled { opacity: 0.5; }
+
+/* ---------- Manager ---------- */
+.manager-header { display: flex; justify-content: space-between; align-items: center; }
+.manager-header h1 { margin: 0.3rem 0; }
+.tabs { display: flex; gap: 0.5rem; margin: 0.8rem 0 1rem; border-bottom: 2px solid var(--line); }
+.tabs button { border: 0; background: none; padding: 0.7rem 1rem; font-weight: 700; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.tabs button.active { color: var(--red); border-bottom-color: var(--red); }
+.summary-controls { display: flex; gap: 0.75rem; align-items: flex-end; flex-wrap: wrap; margin-bottom: 1rem; }
+.summary-controls label { margin: 0; }
+.summary-controls input[type="search"] { flex: 1; min-width: 12rem; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem; }
+.stat { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 0.9rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.stat span { color: var(--muted); font-size: 0.9rem; }
+.stat strong { font-size: 1.5rem; }
+.stat.warn { border-color: var(--amber); background: #fff7e6; }
+.table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; }
+.table th, .table td { text-align: left; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--line); }
+.menu-editor { background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.menu-row {
+  display: grid; grid-template-columns: 1fr auto auto auto; gap: 0.8rem; align-items: center;
+  padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--line);
+}
+.menu-row-name { display: flex; flex-direction: column; }
+.menu-row-price { display: flex; align-items: center; gap: 0.3rem; }
+.menu-row-price input { width: 6.5rem; padding: 0.45rem; }
+.toggle { display: flex; align-items: center; gap: 0.35rem; margin: 0; font-weight: 500; white-space: nowrap; }
+.toggle input { width: 1.3rem; height: 1.3rem; margin: 0; }
+.sold-out-row { background: #fdecee; }
+.hidden-item { background: #f6f1ec; }
+.hidden-item strong { color: var(--muted); }
+@media (max-width: 700px) {
+  .menu-row { grid-template-columns: 1fr 1fr; }
+  .menu-row-name { grid-column: 1 / -1; }
+}
+.add-item { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 0.5rem 1rem 1rem; margin-bottom: 1rem; max-width: 480px; }
+
+/* ---------- Counter TV board ---------- */
+.board { min-height: 100vh; background: #15110f; color: #fff; padding: 2rem; }
+.board h1 { margin: 0 0 1.5rem; font-size: 2.5rem; color: #ffcc4d; }
+.board-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.board h2 { font-size: 2rem; border-bottom: 3px solid #555; padding-bottom: 0.5rem; }
+.board-ready h2 { color: #6ee59a; border-color: #6ee59a; }
+.board-numbers { display: flex; flex-wrap: wrap; gap: 1rem; }
+.board-numbers span { font-size: 3.5rem; font-weight: 800; }
+.board-ready .board-numbers span { color: #6ee59a; }
