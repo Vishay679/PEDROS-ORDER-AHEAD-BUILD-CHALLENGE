@@ -1,59 +1,95 @@
-# Pedros Order-Ahead (your app name here)
+# Pedros Order Ahead
 
-Keep this top section filled in. The reviewer starts here.
+Order on your phone at lunchtime, walk to the counter only when your food is ready. No app, no account.
 
 ## Submission
 
-- **Live app:**
-- **Video 1, the app in use (max 5 min):**
-- **Video 2, the code (max 10 min, link both parts if you split it):**
+- **Live app:** https://pedros-order-ahead.onrender.com
+- **Video 1, the app in use (max 5 min):** _add link_
+- **Video 2, the code (max 10 min, link both parts if you split it):** _add link(s)_
+
+> The app is on Render's free plan, which sleeps after 15 minutes without visitors. The first visit after that can take up to a minute to load; after that it is fast.
 
 ### Screens
 
-How to open each screen and choose the store.
+Store 1 is Umhlanga, store 2 is Pinetown. Every staff link has the store in it, and each store has its own PINs.
 
 | Screen | Link | How to choose the store |
 |--------|------|-------------------------|
-| Customer ordering | | |
-| Kitchen screen | | |
-| Manager screen | | |
+| Customer ordering | [/](https://pedros-order-ahead.onrender.com/) | Tap **Umhlanga** or **Pinetown** on the first page |
+| Kitchen screen | [/kitchen/1](https://pedros-order-ahead.onrender.com/kitchen/1) · [/kitchen/2](https://pedros-order-ahead.onrender.com/kitchen/2) | The number in the link. PIN: Umhlanga **1111**, Pinetown **2222** |
+| Manager screen | [/manager/1](https://pedros-order-ahead.onrender.com/manager/1) · [/manager/2](https://pedros-order-ahead.onrender.com/manager/2) | The number in the link. PIN: Umhlanga **9111**, Pinetown **9222** |
+| Counter TV (extra) | [/board/1](https://pedros-order-ahead.onrender.com/board/1) · [/board/2](https://pedros-order-ahead.onrender.com/board/2) | The number in the link. No PIN (shows order numbers only) |
+
+The staff links are also under **Staff screens** at the bottom of the first page. The manager PIN also opens the kitchen screen; the kitchen PIN does not open the manager screen.
 
 ### Run it locally
 
+Needs Python 3.14 (3.13 also works), Node.js 22 and a Postgres database (I use a free Supabase project).
+
 ```
-# exact commands, copy-paste ready
+# 1. Backend (from the repo root)
+python -m venv .venv
+.venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+copy .env.example backend\.env    # then put your real DATABASE_URL in backend\.env
+cd backend
+alembic upgrade head              # create the tables
+python seed_stores.py             # Umhlanga and Pinetown
+python seed_menu.py               # the menu from data/pedros_meals.csv
+python seed_staff.py              # the demo PINs above
+uvicorn app.main:app --reload     # API on http://localhost:8000 (docs at /docs)
+
+# 2. Frontend (second terminal, from the repo root)
+cd frontend
+npm install
+npm run dev                       # open http://localhost:5173
 ```
 
 ### Run the tests
 
 ```
-# one command
+cd backend && pytest
 ```
+
+69 tests run on an in-memory SQLite database, so no setup is needed and your real database is never touched. To run them against Postgres instead (this also runs the test that fires 5 identical orders at the same moment), set `TEST_DATABASE_URL` to an **empty** test database first, e.g. `TEST_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/pedros_test`.
 
 ### What is done
 
-Be honest: a clear "not done" scores better than a hidden gap.
-
 | Requirement | Done / Partly / Not done | Notes |
 |-------------|--------------------------|-------|
-| Customer ordering and live status | | |
-| Kitchen screen | | |
-| Manager: menu, sold out, day summary | | |
-| Two stores kept separate | | |
-| Server-side rules (totals, validation, sold out, no double orders) | | |
-| Deployed, works on a phone | | |
-| Automated tests | | |
-| Nice-to-haves (list) | | |
+| Customer ordering and live status | Done | Store → menu in rand → cart → first name + SA mobile → order number → tracking page that updates every 10 s |
+| Kitchen screen | Done | Open orders per store, oldest first, one tap moves an order to the next step until collected |
+| Manager: menu, sold out, day summary | Done | Edit names/prices, add or hide items, sold out per store, end-of-day summary for any date |
+| Two stores kept separate | Done | Shared menu and prices; orders, kitchen, sold out, summary and PINs are per store |
+| Server-side rules (totals, validation, sold out, no double orders) | Done | Total from database prices; every input validated; sold-out refused; idempotency key + row lock stop double orders |
+| Deployed, works on a phone | Done | Render (free) + Supabase (free), one HTTPS link |
+| Automated tests | Done | 69 pytest tests, one command |
+| Nice-to-haves (list) | Partly | Done: counter TV board, "ready" SMS printed to the server console, beep on the kitchen screen for new orders. Partly: works on patchy data (timeouts, saved cart, safe retries) but there is no full offline mode. Not done: item choices such as a basting |
 
 ### Choices I made
 
-The details the brief left open, what you decided, and why.
-
--
+- **Staff screens have a 4-digit store PIN, not a login.** The brief says no logins, but with no protection at all anyone could change prices. A PIN per store and role (kitchen / manager) is quick for staff, is not an account, and is checked on the server for every request. PINs are stored as Argon2 hashes, and 5 wrong tries from one device lock that store's PIN entry for 5 minutes.
+- **Customers pay at the counter.** Payments are out of scope, so the tracking page says "pay when you collect".
+- **Short order numbers per store (U-001, P-001).** Easy to shout across the counter and to show on the TV. The number counter lives on the store row and is only changed while that row is locked.
+- **The tracking link uses a random token, not the order number.** Order numbers are sequential, so U-002 would be easy to guess. The customer's link is `/order/<random UUID>`, and it never shows the mobile number.
+- **No websockets: screens check for updates.** Tracking every 10 s, kitchen and TV every 5 s. Simpler, works through patchy mobile data, and it pauses while the tab is hidden to save data.
+- **Built for Thandi's patchy data.** Small download (about 90 KB), every request gives up after 10 s with a clear message, the cart is saved on the phone, and if the signal drops after "Place order" a retry reuses the same key so it can't create a second order.
+- **Status only moves forward, one step at a time** (Received → Cooking → Ready → Collected). The kitchen button sends the status it was showing; if the order already moved (double tap, second tablet) the server refuses instead of skipping a step.
+- **Menu and prices are shared; a price change never changes old orders**, because each order line stores the price it was sold at.
+- **"Sold out" is per store and "hidden" is for everyone.** At closing time the summary lists what is still sold out, with one button to make it all available again.
+- **The day summary uses South African time** (midnight to midnight, Africa/Johannesburg), because the database stores times in UTC.
+- **Mobile numbers must be South African** (06/07/08 + 8 digits; +27 accepted) and are stored in one format.
 
 ### Known issues
 
--
+- The free Render plan sleeps when idle, so the first load can take up to a minute.
+- The free Supabase plan pauses a project after a week with no activity; it needs to be opened in the Supabase dashboard to wake it.
+- The PIN lockout is kept in server memory, so it resets when the server restarts.
+- The demo PINs are in this README on purpose so reviewers can get in. A real store would set its own with `python seed_staff.py <Store> <KITCHEN|MANAGER> <PIN>`.
+- Any store manager can edit the shared menu, which changes it for both stores.
+- No rate limit on placing orders.
+- No item choices (for example a basting) and no full offline mode.
 
 ### Declaration
 
@@ -65,4 +101,42 @@ I confirm that no other person wrote code or prompts for this, that all my AI ch
 
 ## About the app
 
-Write the rest of your README here.
+### How it is built
+
+- **Backend:** Python, FastAPI, SQLAlchemy 2, Alembic migrations, Pydantic validation, PostgreSQL (Supabase).
+- **Frontend:** React 19 + Vite, React Router, plain CSS. No UI library, to keep the download small.
+- **Hosting:** one Render web service. `build.sh` installs Python packages, builds React into `frontend/dist`, and runs the migrations; FastAPI then serves both the API (`/api/...`) and the React pages.
+
+### Project layout
+
+```
+backend/
+  app/
+    main.py            FastAPI app, routers, serves the React build
+    api/               Routes: stores, menu, orders, kitchen, manager, staff PIN check
+      deps.py          PIN check for the staff routes (per store)
+    services/          The rules: order_service (totals, sold out, double orders),
+                       kitchen_service (status changes), manager_service (menu, summary)
+    models/            Database tables (SQLAlchemy)
+    schemas/           Request/response shapes and input validation (Pydantic)
+    core/              Settings, PIN hashing and lockout
+  migrations/          Alembic database migrations
+  tests/               pytest tests
+  seed_*.py            Load the stores, menu and demo PINs
+frontend/
+  src/pages/           Home, StoreMenu, TrackOrder, Kitchen, Manager, Board
+  src/api.js           Every call to the backend (timeouts, readable errors)
+  src/storage.js       What is saved on the phone (cart, retry key, PINs per tab)
+build.sh, render.yaml  Deployment
+```
+
+### Where the important rules live
+
+| Rule | Where |
+|------|-------|
+| Order total from database prices | `backend/app/services/order_service.py`, `create_order` step 7 |
+| Refuse sold-out items | same function, step 6–7 (availability rows are locked while the order is made) |
+| No double orders | `create_order` steps 1–2 (store row lock + idempotency key), plus the unique constraint on `orders.idempotency_key` |
+| Keep stores apart | Every staff URL has `{store_id}`; `api/deps.py` checks the PIN against that store only; every query filters on `store_id` |
+| Input validation | `backend/app/schemas/` |
+| Status can only move forward | `backend/app/services/kitchen_service.py`, `advance_order` |
