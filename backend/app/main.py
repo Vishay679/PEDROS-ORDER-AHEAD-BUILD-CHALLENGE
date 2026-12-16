@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app.api import stores, menu, orders
+from app.api import auth, kitchen, manager, menu, orders, stores
 
 # Create the FastAPI application
 app = FastAPI(
@@ -14,6 +14,10 @@ app = FastAPI(
 app.include_router(stores.router, prefix="/api")
 app.include_router(menu.router, prefix="/api")
 app.include_router(orders.router, prefix="/api")
+app.include_router(auth.router, prefix="/api")
+app.include_router(kitchen.router, prefix="/api")
+app.include_router(kitchen.board_router, prefix="/api")
+app.include_router(manager.router, prefix="/api")
 
 
 # Health check endpoint

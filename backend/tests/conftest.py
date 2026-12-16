@@ -11,6 +11,7 @@ Never point TEST_DATABASE_URL at your real database: every test wipes it.
 """
 
 import os
+import uuid
 import sys
 from decimal import Decimal
 from pathlib import Path
@@ -27,10 +28,27 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.core.security import hash_pin, reset_failures
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
-from app.models import MenuCategory, MenuItem, Store, StoreItemAvailability
+from app.models import (
+    MenuCategory,
+    MenuItem,
+    StaffCredential,
+    Store,
+    StoreItemAvailability,
+)
+
+
+# Hashing is slow on purpose (Argon2), so hash the test PINs only once.
+TEST_PINS = {
+    "umhlanga_kitchen": "1111",
+    "umhlanga_manager": "9111",
+    "pinetown_kitchen": "2222",
+    "pinetown_manager": "9222",
+}
+TEST_PIN_HASHES = {name: hash_pin(pin) for name, pin in TEST_PINS.items()}
 
 
 TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "sqlite://")
@@ -67,6 +85,7 @@ def db():
     # Fresh, empty tables for every test.
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
+    reset_failures()
 
     session = TestingSessionLocal()
     yield session
@@ -101,6 +120,14 @@ def seed(db):
         for item in (quarter, half, retired):
             db.add(StoreItemAvailability(store_id=store.id, menu_item_id=item.id, is_available=True))
 
+    for store, store_key in ((umhlanga, "umhlanga"), (pinetown, "pinetown")):
+        for role in ("KITCHEN", "MANAGER"):
+            db.add(StaffCredential(
+                store_id=store.id,
+                role=role,
+                pin_hash=TEST_PIN_HASHES[f"{store_key}_{role.lower()}"],
+            ))
+
     db.commit()
 
     return {
@@ -110,3 +137,23 @@ def seed(db):
         "half": half,
         "retired": retired,
     }
+
+
+@pytest.fixture()
+def place_order(client, seed):
+    """Returns a function that places an order and returns the JSON."""
+
+    def _place(store="umhlanga", item="quarter", quantity=1, name="Thandi"):
+        response = client.post(
+            f"/api/stores/{seed[store].id}/orders",
+            json={
+                "customer_name": name,
+                "mobile_number": "0821234567",
+                "idempotency_key": str(uuid.uuid4()),
+                "items": [{"menu_item_id": seed[item].id, "quantity": quantity}],
+            },
+        )
+        assert response.status_code == 201, response.text
+        return response.json()
+
+    return _place
