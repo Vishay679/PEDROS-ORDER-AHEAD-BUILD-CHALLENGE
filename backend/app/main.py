@@ -1,8 +1,6 @@
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi import FastAPI
 
 from app.api import auth, kitchen, manager, menu, orders, stores
 
@@ -34,30 +32,13 @@ def health_check():
 
 # ---------- Serve the React app ----------
 #
-# In production, `npm run build` puts the React app in frontend/dist and
-# this server sends it out too, so everything runs on one HTTPS link with
-# no CORS setup. In development you run Vite separately instead.
+# `npm run build` puts the React app in frontend/dist. FastAPI serves it
+# with app.frontend(): API routes are always checked first, and any other
+# page address (/kitchen/1, /order/...) gets index.html so React can show
+# the right screen. On Vercel these files are served from its CDN.
+# In development you run Vite separately instead.
 
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
 if FRONTEND_DIST.exists():
-    app.mount(
-        "/assets",
-        StaticFiles(directory=FRONTEND_DIST / "assets"),
-        name="assets"
-    )
-
-    @app.get("/{full_path:path}", include_in_schema=False)
-    def serve_react_app(full_path: str):
-        # Unknown /api/... URLs should be a JSON 404, not the React page.
-        if full_path.startswith("api/"):
-            raise HTTPException(status_code=404, detail="Not found")
-
-        # Files in dist/ such as favicon.svg. resolve() + the parents check
-        # stops tricks like /../../backend/.env from reading other files.
-        requested = (FRONTEND_DIST / full_path).resolve()
-        if full_path and requested.is_file() and FRONTEND_DIST.resolve() in requested.parents:
-            return FileResponse(requested)
-
-        # Every other path (/kitchen/1, /order/...) is a React page.
-        return FileResponse(FRONTEND_DIST / "index.html")
+    app.frontend("/", directory=FRONTEND_DIST, fallback="index.html")

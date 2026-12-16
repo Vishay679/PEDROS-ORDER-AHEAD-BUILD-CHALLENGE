@@ -100,3 +100,55 @@ def test_board_only_shows_its_own_store(client, seed, place_order):
 
     assert board["preparing"] == [umhlanga_order["order_number"]]
     assert "Thandi" not in str(board)  # numbers only, no names
+
+
+# ---------- Lockout details ----------
+
+def test_lockout_is_stored_in_the_database(client, db, seed):
+    from sqlalchemy import func, select
+    from app.models import PinAttempt
+
+    client.get(f"/api/stores/{seed['umhlanga'].id}/kitchen/orders", headers=pin("0000"))
+
+    assert db.scalar(select(func.count(PinAttempt.id))) == 1
+
+
+def test_right_pin_after_a_few_mistakes_still_works(client, seed):
+    url = f"/api/stores/{seed['umhlanga'].id}/kitchen/orders"
+
+    for _ in range(4):
+        client.get(url, headers=pin("0000"))
+
+    assert client.get(url, headers=UMHLANGA_KITCHEN).status_code == 200
+
+
+def test_unknown_store_gives_404_not_an_error(client, seed):
+    assert client.get("/api/stores/999/kitchen/orders", headers=pin("0000")).status_code == 404
+
+
+def test_lockout_is_per_visitor_on_vercel(client, seed, monkeypatch):
+    # On Vercel the real visitor IP comes from X-Forwarded-For.
+    monkeypatch.setenv("VERCEL", "1")
+    url = f"/api/stores/{seed['umhlanga'].id}/kitchen/orders"
+    attacker = {"X-Forwarded-For": "203.0.113.9"}
+    sipho = {"X-Forwarded-For": "198.51.100.4"}
+
+    for _ in range(5):
+        client.get(url, headers={**pin("0000"), **attacker})
+
+    assert client.get(url, headers={**UMHLANGA_KITCHEN, **attacker}).status_code == 429
+    # Sipho's tablet is a different visitor, so it is not locked out.
+    assert client.get(url, headers={**UMHLANGA_KITCHEN, **sipho}).status_code == 200
+
+
+def test_faked_forwarded_header_is_ignored_off_vercel(client, seed, monkeypatch):
+    # Off Vercel, anyone can send X-Forwarded-For, so changing it must
+    # not give an attacker a fresh set of guesses.
+    monkeypatch.delenv("VERCEL", raising=False)
+    url = f"/api/stores/{seed['umhlanga'].id}/kitchen/orders"
+
+    for number in range(5):
+        client.get(url, headers={**pin("0000"), "X-Forwarded-For": f"10.0.0.{number}"})
+
+    response = client.get(url, headers={**UMHLANGA_KITCHEN, "X-Forwarded-For": "10.0.0.99"})
+    assert response.status_code == 429

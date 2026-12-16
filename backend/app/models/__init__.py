@@ -15,3 +15,5 @@ from app.models.order import (
 from app.models.order_status_history import OrderStatusHistory
 
 from app.models.staff_credential import StaffCredential
+
+from app.models.pin_attempt import PinAttempt

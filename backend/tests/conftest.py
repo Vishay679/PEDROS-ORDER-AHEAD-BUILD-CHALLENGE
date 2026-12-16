@@ -16,9 +16,12 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
-# The app reads DATABASE_URL when it is imported. Give it a harmless value
-# so importing the app never touches the real (Supabase) database.
-os.environ["DATABASE_URL"] = "sqlite://"
+# The app reads DATABASE_URL when it is imported and creates its engine
+# with Postgres pool settings. Give it a dummy Postgres address: SQLAlchemy
+# only connects when a query runs, and the tests replace get_db with the
+# test database below, so this address is never used and the real
+# (Supabase) database is never touched.
+os.environ["DATABASE_URL"] = "postgresql+psycopg://unused:unused@localhost:1/unused"
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -28,7 +31,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.core.security import hash_pin, reset_failures
+from app.core.security import hash_pin
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
@@ -85,7 +88,6 @@ def db():
     # Fresh, empty tables for every test.
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
-    reset_failures()
 
     session = TestingSessionLocal()
     yield session

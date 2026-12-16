@@ -4,11 +4,9 @@ Order on your phone at lunchtime, walk to the counter only when your food is rea
 
 ## Submission
 
-- **Live app:** https://pedros-order-ahead.onrender.com
+- **Live app:** https://pedros-order-ahead.vercel.app
 - **Video 1, the app in use (max 5 min):** _add link_
 - **Video 2, the code (max 10 min, link both parts if you split it):** _add link(s)_
-
-> The app is on Render's free plan, which sleeps after 15 minutes without visitors. The first visit after that can take up to a minute to load; after that it is fast.
 
 ### Screens
 
@@ -16,10 +14,10 @@ Store 1 is Umhlanga, store 2 is Pinetown. Every staff link has the store in it, 
 
 | Screen | Link | How to choose the store |
 |--------|------|-------------------------|
-| Customer ordering | [/](https://pedros-order-ahead.onrender.com/) | Tap **Umhlanga** or **Pinetown** on the first page |
-| Kitchen screen | [/kitchen/1](https://pedros-order-ahead.onrender.com/kitchen/1) · [/kitchen/2](https://pedros-order-ahead.onrender.com/kitchen/2) | The number in the link. PIN: Umhlanga **1111**, Pinetown **2222** |
-| Manager screen | [/manager/1](https://pedros-order-ahead.onrender.com/manager/1) · [/manager/2](https://pedros-order-ahead.onrender.com/manager/2) | The number in the link. PIN: Umhlanga **9111**, Pinetown **9222** |
-| Counter TV (extra) | [/board/1](https://pedros-order-ahead.onrender.com/board/1) · [/board/2](https://pedros-order-ahead.onrender.com/board/2) | The number in the link. No PIN (shows order numbers only) |
+| Customer ordering | [/](https://pedros-order-ahead.vercel.app/) | Tap **Umhlanga** or **Pinetown** on the first page |
+| Kitchen screen | [/kitchen/1](https://pedros-order-ahead.vercel.app/kitchen/1) · [/kitchen/2](https://pedros-order-ahead.vercel.app/kitchen/2) | The number in the link. PIN: Umhlanga **1111**, Pinetown **2222** |
+| Manager screen | [/manager/1](https://pedros-order-ahead.vercel.app/manager/1) · [/manager/2](https://pedros-order-ahead.vercel.app/manager/2) | The number in the link. PIN: Umhlanga **9111**, Pinetown **9222** |
+| Counter TV (extra) | [/board/1](https://pedros-order-ahead.vercel.app/board/1) · [/board/2](https://pedros-order-ahead.vercel.app/board/2) | The number in the link. No PIN (shows order numbers only) |
 
 The staff links are also under **Staff screens** at the bottom of the first page. The manager PIN also opens the kitchen screen; the kitchen PIN does not open the manager screen.
 
@@ -52,7 +50,7 @@ npm run dev                       # open http://localhost:5173
 cd backend && pytest
 ```
 
-69 tests run on an in-memory SQLite database, so no setup is needed and your real database is never touched. To run them against Postgres instead (this also runs the test that fires 5 identical orders at the same moment), set `TEST_DATABASE_URL` to an **empty** test database first, e.g. `TEST_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/pedros_test`.
+74 tests run on an in-memory SQLite database, so no setup is needed and your real database is never touched. To run them against Postgres instead (this also runs the test that fires 5 identical orders at the same moment), set `TEST_DATABASE_URL` to an **empty** test database first, e.g. `TEST_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/pedros_test`.
 
 ### What is done
 
@@ -63,13 +61,13 @@ cd backend && pytest
 | Manager: menu, sold out, day summary | Done | Edit names/prices, add or hide items, sold out per store, end-of-day summary for any date |
 | Two stores kept separate | Done | Shared menu and prices; orders, kitchen, sold out, summary and PINs are per store |
 | Server-side rules (totals, validation, sold out, no double orders) | Done | Total from database prices; every input validated; sold-out refused; idempotency key + row lock stop double orders |
-| Deployed, works on a phone | Done | Render (free) + Supabase (free), one HTTPS link |
-| Automated tests | Done | 69 pytest tests, one command |
+| Deployed, works on a phone | Done | Vercel Hobby (free) + Supabase (free), one HTTPS link |
+| Automated tests | Done | 74 pytest tests (75 on Postgres), one command |
 | Nice-to-haves (list) | Partly | Done: counter TV board, "ready" SMS printed to the server console, beep on the kitchen screen for new orders. Partly: works on patchy data (timeouts, saved cart, safe retries) but there is no full offline mode. Not done: item choices such as a basting |
 
 ### Choices I made
 
-- **Staff screens have a 4-digit store PIN, not a login.** The brief says no logins, but with no protection at all anyone could change prices. A PIN per store and role (kitchen / manager) is quick for staff, is not an account, and is checked on the server for every request. PINs are stored as Argon2 hashes, and 5 wrong tries from one device lock that store's PIN entry for 5 minutes.
+- **Staff screens have a 4-digit store PIN, not a login.** The brief says no logins, but with no protection at all anyone could change prices. A PIN per store and role (kitchen / manager) is quick for staff, is not an account, and is checked on the server for every request. PINs are stored as Argon2 hashes, and 5 wrong tries from one IP address lock that store's PIN entry for that IP for 5 minutes. Wrong tries are saved in the database (`pin_attempts`), so the limit holds even when Vercel runs several copies of the app.
 - **Customers pay at the counter.** Payments are out of scope, so the tracking page says "pay when you collect".
 - **Short order numbers per store (U-001, P-001).** Easy to shout across the counter and to show on the TV. The number counter lives on the store row and is only changed while that row is locked.
 - **The tracking link uses a random token, not the order number.** Order numbers are sequential, so U-002 would be easy to guess. The customer's link is `/order/<random UUID>`, and it never shows the mobile number.
@@ -83,9 +81,9 @@ cd backend && pytest
 
 ### Known issues
 
-- The free Render plan sleeps when idle, so the first load can take up to a minute.
+- Database migrations are not run by the deploy; I run `alembic upgrade head` against Supabase myself before pushing a change that needs one.
 - The free Supabase plan pauses a project after a week with no activity; it needs to be opened in the Supabase dashboard to wake it.
-- The PIN lockout is kept in server memory, so it resets when the server restarts.
+- The PIN lockout is per IP address, so someone using many IP addresses could still make more guesses (5 per IP every 5 minutes).
 - The demo PINs are in this README on purpose so reviewers can get in. A real store would set its own with `python seed_staff.py <Store> <KITCHEN|MANAGER> <PIN>`.
 - Any store manager can edit the shared menu, which changes it for both stores.
 - No rate limit on placing orders.
@@ -105,7 +103,7 @@ I confirm that no other person wrote code or prompts for this, that all my AI ch
 
 - **Backend:** Python, FastAPI, SQLAlchemy 2, Alembic migrations, Pydantic validation, PostgreSQL (Supabase).
 - **Frontend:** React 19 + Vite, React Router, plain CSS. No UI library, to keep the download small.
-- **Hosting:** one Render web service. `build.sh` installs Python packages, builds React into `frontend/dist`, and runs the migrations; FastAPI then serves both the API (`/api/...`) and the React pages.
+- **Hosting:** Vercel (free Hobby plan) in the Dublin region, next to the Supabase database in Ireland. `index.py` is Vercel's entry point; `vercel.json` builds React into `frontend/dist`, and FastAPI serves the API (`/api/...`) while `app.frontend()` serves the React pages from Vercel's CDN. The database password is a Vercel environment variable, never in the repo.
 
 ### Project layout
 
@@ -127,7 +125,7 @@ frontend/
   src/pages/           Home, StoreMenu, TrackOrder, Kitchen, Manager, Board
   src/api.js           Every call to the backend (timeouts, readable errors)
   src/storage.js       What is saved on the phone (cart, retry key, PINs per tab)
-build.sh, render.yaml  Deployment
+index.py, vercel.json  Deployment (Vercel)
 ```
 
 ### Where the important rules live
