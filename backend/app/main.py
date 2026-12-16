@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from app.api import stores
 
 # Create the FastAPI application
 app = FastAPI(
@@ -6,6 +7,8 @@ app = FastAPI(
     description="Backend API for the Pedros Order Ahead application",
     version="1.0.0"
 )
+
+app.include_router(stores.router)
 
 # Root endpoint
 @app.get("/")
