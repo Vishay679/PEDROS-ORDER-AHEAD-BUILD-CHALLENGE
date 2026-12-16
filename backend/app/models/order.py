@@ -11,7 +11,8 @@ from sqlalchemy import (
     Numeric,
     DateTime,
     UniqueConstraint,
-    CheckConstraint
+    CheckConstraint,
+    Index
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -39,6 +40,12 @@ class Order(Base):
     CheckConstraint(
         "status IN ('PENDING', 'PREPARING', 'READY', 'COLLECTED')",
         name="ck_order_valid_status"
+    ),
+    Index(
+        "ix_orders_store_status_created",
+        "store_id",
+        "status",
+        "created_at"
     ),
     )
 
@@ -105,6 +112,21 @@ class Order(Base):
 
 class OrderItem(Base):
     __tablename__ = "order_items"
+    
+    __table_args__ = ( #no negative quantities, prices, or subtotals for order items
+    CheckConstraint(
+        "quantity > 0",
+        name="ck_order_item_quantity_positive"
+    ),
+    CheckConstraint(
+        "unit_price >= 0",
+        name="ck_order_item_price_nonnegative"
+    ),
+    CheckConstraint(
+        "subtotal >= 0",
+        name="ck_order_item_subtotal_nonnegative"
+    ),
+    )
 
     id: Mapped[int] = mapped_column(
         primary_key=True,

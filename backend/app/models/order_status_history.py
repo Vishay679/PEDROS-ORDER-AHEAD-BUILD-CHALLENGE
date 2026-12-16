@@ -1,7 +1,7 @@
 
 from datetime import datetime, timezone
 
-from sqlalchemy import String, ForeignKey, DateTime
+from sqlalchemy import String, ForeignKey, DateTime, Index
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -12,6 +12,14 @@ if TYPE_CHECKING:
 
 class OrderStatusHistory(Base):
     __tablename__ = "order_status_history"
+    
+    __table_args__ = (
+    Index(
+        "ix_order_status_history_order_changed",
+        "order_id",
+        "changed_at"
+    ),
+    )
 
     id: Mapped[int] = mapped_column(
         primary_key=True,
