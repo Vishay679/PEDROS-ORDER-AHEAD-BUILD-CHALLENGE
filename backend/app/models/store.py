@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from sqlalchemy import String, Boolean
+from sqlalchemy import String, Boolean, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -35,6 +35,16 @@ class Store(Base):
         nullable=False
     )
     
+    # Counter used to give each store its own short order numbers
+    # (U-001, U-002 ...). It is only ever changed while the store row is
+    # locked, so two orders can never get the same number.
+    next_order_seq: Mapped[int] = mapped_column(
+        Integer,
+        default=0,
+        server_default="0",
+        nullable=False
+    )
+
     availability: Mapped[list["StoreItemAvailability"]] = relationship(
     back_populates="store"
     )

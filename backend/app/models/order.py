@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import TYPE_CHECKING
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from sqlalchemy import (
     String,
@@ -87,6 +87,15 @@ class Order(Base):
 
     idempotency_key: Mapped[UUID] = mapped_column( #ensures the same order is not processed multiple times accoring to brief
         unique=True,
+        nullable=False
+    )
+
+    # Random, unguessable ID used in the customer's tracking link.
+    # Order numbers are sequential (U-001, U-002), so they must not be
+    # enough on their own to look up someone else's order.
+    tracking_token: Mapped[UUID] = mapped_column(
+        unique=True,
+        default=uuid4,
         nullable=False
     )
 

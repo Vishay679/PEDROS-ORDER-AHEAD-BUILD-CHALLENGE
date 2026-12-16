@@ -1,6 +1,6 @@
 from fastapi import FastAPI
-from app.api import stores
-from app.api import menu
+
+from app.api import stores, menu, orders
 
 # Create the FastAPI application
 app = FastAPI(
@@ -9,20 +9,16 @@ app = FastAPI(
     version="1.0.0"
 )
 
-app.include_router(stores.router)
-app.include_router(menu.router)
+# All API routes live under /api, so the React pages (/, /kitchen, /manager)
+# can be served from the same server without clashing.
+app.include_router(stores.router, prefix="/api")
+app.include_router(menu.router, prefix="/api")
+app.include_router(orders.router, prefix="/api")
 
-# Root endpoint
-@app.get("/")
-def root():
-    return {
-        "message": "Pedros Order Ahead API is running"
-    }
 
 # Health check endpoint
-@app.get("/health")
+@app.get("/api/health")
 def health_check():
     return {
         "status": "healthy"
     }
-

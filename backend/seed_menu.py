@@ -35,6 +35,7 @@ def parse_price(price: str) -> Decimal:
     return Decimal(price).quantize(Decimal("0.01"))
 
 
+
 def get_category(name: str) -> str:
     """Assign a menu category based on the meal name."""
 
@@ -44,7 +45,7 @@ def get_category(name: str) -> str:
     if "platter" in name:
         return "Platters"
 
-    # Children's meals
+    # Kids meals
     if "kids" in name:
         return "Kids Meals"
 
@@ -70,21 +71,25 @@ def get_category(name: str) -> str:
         "mini combo",
         "maxi combo",
         "mega meal",
+        "double up",
     ]
 
     if any(item in name for item in special_items):
         return "Specials & Combos"
 
-    # Individual chicken portions
-    portions = [
-        "1/4 chicken",
-        "1/2 chicken",
-        "full chicken",
-        "4 wings",
+    # Chicken-based meals
+    chicken_meal_items = [
+        "chicken",
+        "wings",
+        "strips",
+        "livers",
+        "giblets",
+        "paella",
     ]
 
-    if name in portions:
-        return "Chicken Portions"
+    if any(item in name for item in chicken_meal_items):
+        return "Chicken Meals"
+
 
     # Extras and dips
     if (
@@ -94,7 +99,7 @@ def get_category(name: str) -> str:
     ):
         return "Extras & Dips"
 
-    # Snacks and side dishes
+    # Side dishes and snacks
     side_items = [
         "chips",
         "rice",
@@ -110,18 +115,8 @@ def get_category(name: str) -> str:
     if any(item in name for item in side_items):
         return "Sides & Snacks"
 
-    # Remaining chicken-based meals
-    if any(item in name for item in [
-        "chicken",
-        "wings",
-        "strips",
-        "livers",
-        "giblets",
-        "paella",
-    ]):
-        return "Chicken Meals"
-
     return "Sides & Snacks"
+
 
 
 def seed_menu():
