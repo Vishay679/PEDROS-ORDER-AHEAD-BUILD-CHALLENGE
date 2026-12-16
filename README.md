@@ -103,7 +103,7 @@ I confirm that no other person wrote code or prompts for this, that all my AI ch
 
 - **Backend:** Python, FastAPI, SQLAlchemy 2, Alembic migrations, Pydantic validation, PostgreSQL (Supabase).
 - **Frontend:** React 19 + Vite, React Router, plain CSS. No UI library, to keep the download small.
-- **Hosting:** Vercel (free Hobby plan) in the Dublin region, next to the Supabase database in Ireland. `index.py` is Vercel's entry point; `vercel.json` builds React into `frontend/dist`, and FastAPI serves the API (`/api/...`) while `app.frontend()` serves the React pages from Vercel's CDN. The database password is a Vercel environment variable, never in the repo.
+- **Hosting:** Vercel (free Hobby plan) in the Dublin region, next to the Supabase database in Ireland, as one project with two services (`vercel.json`): `web` is the React app built by Vite, and `api` is FastAPI (entry point `index.py`). Requests to `/api/...` go to `api`; every other address goes to `web`, which answers page addresses like `/kitchen/1` with `index.html`. Both are on the same domain, so there is no CORS setup. The database password is a Vercel environment variable, never in the repo.
 
 ### Project layout
 

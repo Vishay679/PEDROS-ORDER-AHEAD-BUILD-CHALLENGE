@@ -32,11 +32,12 @@ def health_check():
 
 # ---------- Serve the React app ----------
 #
-# `npm run build` puts the React app in frontend/dist. FastAPI serves it
-# with app.frontend(): API routes are always checked first, and any other
-# page address (/kitchen/1, /order/...) gets index.html so React can show
-# the right screen. On Vercel these files are served from its CDN.
-# In development you run Vite separately instead.
+# On Vercel the React app is its own "web" service (see vercel.json), so
+# this block is not used there. It lets you run everything from ONE local
+# server: `npm run build` in frontend/, then start uvicorn. API routes are
+# always checked first; any other page address (/kitchen/1, /order/...)
+# gets index.html so React can show the right screen.
+# For day-to-day development, run `npm run dev` (Vite) instead.
 
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
