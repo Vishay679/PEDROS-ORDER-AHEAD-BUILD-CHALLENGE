@@ -36,6 +36,7 @@ alembic upgrade head              # create the tables
 python seed_stores.py             # Umhlanga and Pinetown
 python seed_menu.py               # the menu from data/pedros_meals.csv
 python seed_staff.py              # the demo PINs above
+python seed_choices.py            # basting choices for the chicken items
 uvicorn app.main:app --reload     # API on http://localhost:8000 (docs at /docs)
 
 # 2. Frontend (second terminal, from the repo root)
@@ -50,7 +51,7 @@ npm run dev                       # open http://localhost:5173
 cd backend && pytest
 ```
 
-99 tests run on an in-memory SQLite database, so no setup is needed and your real database is never touched. To run them against Postgres instead (this also runs the test that fires 5 identical orders at the same moment), set `TEST_DATABASE_URL` to an **empty** test database first, e.g. `TEST_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/pedros_test`.
+108 tests run on an in-memory SQLite database, so no setup is needed and your real database is never touched. To run them against Postgres instead (this also runs the test that fires 5 identical orders at the same moment), set `TEST_DATABASE_URL` to an **empty** test database first, e.g. `TEST_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/pedros_test`.
 
 ### What is done
 
@@ -58,12 +59,12 @@ cd backend && pytest
 |-------------|--------------------------|-------|
 | Customer ordering and live status | Done | Store → menu in rand → cart → first name + SA mobile → order number → tracking page that updates every 10 s |
 | Kitchen screen | Done | Open orders per store, oldest first, one tap moves an order to the next step until collected |
-| Manager: menu, sold out, day summary | Done | Edit names/prices, add or hide items, sold out per store, end-of-day summary for any date |
+| Manager: menu, sold out, day summary | Done | Edit prices, add items or take them off the menu, sold out per store, end-of-day summary for any date |
 | Two stores kept separate | Done | Shared menu and prices; orders, kitchen, sold out, summary and PINs are per store |
 | Server-side rules (totals, validation, sold out, no double orders) | Done | Total from database prices; every input validated; sold-out refused; idempotency key + row lock stop double orders |
 | Deployed, works on a phone | Done | Vercel Hobby (free) + Supabase (free), one HTTPS link |
-| Automated tests | Done | 99 pytest tests (100 on Postgres), one command |
-| Nice-to-haves (list) | Partly | Done: counter TV board, "ready" SMS printed to the server console, beep on the kitchen screen for new orders. Partly: works on patchy data (timeouts, saved cart, safe retries) but there is no full offline mode. Not done: item choices such as a basting |
+| Automated tests | Done | 108 pytest tests (109 on Postgres), one command |
+| Nice-to-haves (list) | Partly | Done: counter TV board, "ready" SMS printed to the server console, item choices (a basting for every chicken item: Lemon & Herb, Mild, Hot, Extra Hot), beep on the kitchen screen for new orders. Partly: works on patchy data (timeouts, saved cart, safe retries) but there is no full offline mode |
 
 ### Choices I made
 
@@ -72,10 +73,12 @@ cd backend && pytest
 - **Short order numbers per store (U-001, P-001).** Easy to shout across the counter and to show on the TV. The number counter lives on the store row and is only changed while that row is locked.
 - **The tracking link uses a random token, not the order number.** Order numbers are sequential, so U-002 would be easy to guess. The customer's link is `/order/<random UUID>`, and it never shows the mobile number.
 - **No websockets: screens check for updates.** Tracking every 10 s, kitchen and TV every 5 s. Simpler, works through patchy mobile data, and it pauses while the tab is hidden to save data.
-- **Built for Thandi's patchy data.** Small download (about 90 KB), every request gives up after 10 s with a clear message, the cart is saved on the phone, and if the signal drops after "Place order" a retry reuses the same key so it can't create a second order.
+- **Built for Thandi's patchy data.** Small download (about 90 KB), every request gives up after 10 s with a clear message, the cart is saved on the phone, and if the signal drops after "Place order" a retry reuses the same key so it can't create a second order. The phone also remembers her last 10 orders from the past 24 hours, so she can track more than one.
+- **Checkout starts with empty name and number fields.** They are never saved on the phone, so the next person on a shared or borrowed phone can't see them.
 - **Status only moves forward, one step at a time** (Received → Cooking → Ready → Collected). The kitchen button sends the status it was showing; if the order already moved (double tap, second tablet) the server refuses instead of skipping a step.
 - **Menu and prices are shared; a price change never changes old orders**, because each order line stores the price it was sold at.
-- **"Sold out" is per store and "hidden" is for everyone.** At closing time the summary lists what is still sold out, with one button to make it all available again.
+- **"Sold out" is per store; "Off menu (all stores)" is for everyone**, because the menu is shared. The screen says so and asks before taking a meal off, pointing to Sold out for "only my store". At closing time the summary lists what is still sold out, with one button to make it all available again.
+- **Item choices are free and checked on the server.** A chicken item needs exactly one real basting; the same item with two bastings is two order lines; the basting is saved on the order line and shown in bold on the kitchen ticket.
 - **The day summary uses South African time** (midnight to midnight, Africa/Johannesburg), because the database stores times in UTC.
 - **Mobile numbers must be South African** (06/07/08 + 8 digits; +27 accepted) and are stored in one format.
 
@@ -85,9 +88,10 @@ cd backend && pytest
 - The free Supabase plan pauses a project after a week with no activity; it needs to be opened in the Supabase dashboard to wake it.
 - The PIN lockout is per IP address, so someone using many IP addresses could still make more guesses (5 per IP every 5 minutes). Many wrong PINs sent at exactly the same moment can also slip a few extra guesses in before the lockout starts (9 instead of 5 in my stress test), because they are all checked before any of them is recorded.
 - The demo PINs are in this README on purpose so reviewers can get in. A real store would set its own with `python seed_staff.py <Store> <KITCHEN|MANAGER> <PIN>`.
-- Any store manager can edit the shared menu, which changes it for both stores.
+- Any store manager can edit the shared menu (prices, adding items, taking items off), which changes it for both stores, as the brief's shared menu requires.
+- Bastings are set by `seed_choices.py`; the manager screen can't edit them yet.
 - No rate limit on placing orders.
-- No item choices (for example a basting) and no full offline mode.
+- No full offline mode (no service worker).
 
 ### Declaration
 
@@ -110,7 +114,7 @@ I confirm that no other person wrote code or prompts for this, that all my AI ch
 ```
 backend/
   app/
-    main.py            FastAPI app, routers, serves the React build
+    main.py            FastAPI app and routers (can also serve the React build locally)
     api/               Routes: stores, menu, orders, kitchen, manager, staff PIN check
       deps.py          PIN check for the staff routes (per store)
     services/          The rules: order_service (totals, sold out, double orders),
@@ -120,11 +124,11 @@ backend/
     core/              Settings, PIN hashing and lockout
   migrations/          Alembic database migrations
   tests/               pytest tests
-  seed_*.py            Load the stores, menu and demo PINs
+  seed_*.py            Load the stores, menu, demo PINs and bastings
 frontend/
   src/pages/           Home, StoreMenu, TrackOrder, Kitchen, Manager, Board
   src/api.js           Every call to the backend (timeouts, readable errors)
-  src/storage.js       What is saved on the phone (cart, retry key, PINs per tab)
+  src/storage.js       What is saved on the phone (cart, retry key, recent orders, PINs per tab)
 index.py, vercel.json  Deployment (Vercel)
 ```
 
