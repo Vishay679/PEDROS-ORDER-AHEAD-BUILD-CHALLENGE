@@ -5,8 +5,6 @@ Order on your phone at lunchtime, walk to the counter only when your food is rea
 ## Submission
 
 - **Live app:** https://pedros-order-ahead-build-challenge.vercel.app
-- **Video 1, the app in use (max 5 min):** _add link_
-- **Video 2, the code (max 10 min, link both parts if you split it):** _add link(s)_
 
 ### Screens
 
@@ -48,7 +46,7 @@ npm run dev                       # open http://localhost:5173
 ### Run the tests
 
 ```
-cd backend && pytest
+cd backend and then pytest
 ```
 
 108 tests run on an in-memory SQLite database, so no setup is needed and your real database is never touched. To run them against Postgres instead (this also runs the test that fires 5 identical orders at the same moment), set `TEST_DATABASE_URL` to an **empty** test database first, e.g. `TEST_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/pedros_test`.
