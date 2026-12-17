@@ -1,10 +1,9 @@
 import { Link } from 'react-router-dom'
 import { useStores } from '../hooks/useStores.js'
-import { loadLastOrder } from '../storage.js'
+import MyOrders from '../components/MyOrders.jsx'
 
 export default function Home() {
   const { stores, error, loading } = useStores()
-  const lastOrder = loadLastOrder()
 
   return (
     <main className="page narrow">
@@ -13,11 +12,7 @@ export default function Home() {
         <p>Order on your phone, collect when it's ready. No app, no account.</p>
       </header>
 
-      {lastOrder && (
-        <Link className="last-order" to={`/order/${lastOrder.token}`}>
-          Track your order <strong>{lastOrder.number}</strong> →
-        </Link>
-      )}
+      <MyOrders title="Your orders" />
 
       <h2>Choose your store</h2>
 

@@ -11,7 +11,7 @@ import {
   saveCart,
   saveCheckoutKey,
   saveCustomer,
-  saveLastOrder,
+  saveMyOrder,
 } from '../storage.js'
 
 const MAX_PER_ITEM = 20 // the server refuses more than this
@@ -95,7 +95,7 @@ export default function StoreMenu() {
 
       saveCheckoutKey(storeId, null)
       setCart({})
-      saveLastOrder({ token: order.tracking_token, number: order.order_number })
+      saveMyOrder({ token: order.tracking_token, number: order.order_number, storeName: order.store_name })
       navigate(`/order/${order.tracking_token}`)
     } catch (error) {
       setOrderError(error.message)

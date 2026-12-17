@@ -4,7 +4,7 @@ Order on your phone at lunchtime, walk to the counter only when your food is rea
 
 ## Submission
 
-- **Live app:** https://pedros-order-ahead.vercel.app
+- **Live app:** https://pedros-order-ahead-build-challenge.vercel.app
 - **Video 1, the app in use (max 5 min):** _add link_
 - **Video 2, the code (max 10 min, link both parts if you split it):** _add link(s)_
 
@@ -14,10 +14,10 @@ Store 1 is Umhlanga, store 2 is Pinetown. Every staff link has the store in it, 
 
 | Screen | Link | How to choose the store |
 |--------|------|-------------------------|
-| Customer ordering | [/](https://pedros-order-ahead.vercel.app/) | Tap **Umhlanga** or **Pinetown** on the first page |
-| Kitchen screen | [/kitchen/1](https://pedros-order-ahead.vercel.app/kitchen/1) · [/kitchen/2](https://pedros-order-ahead.vercel.app/kitchen/2) | The number in the link. PIN: Umhlanga **1111**, Pinetown **2222** |
-| Manager screen | [/manager/1](https://pedros-order-ahead.vercel.app/manager/1) · [/manager/2](https://pedros-order-ahead.vercel.app/manager/2) | The number in the link. PIN: Umhlanga **9111**, Pinetown **9222** |
-| Counter TV (extra) | [/board/1](https://pedros-order-ahead.vercel.app/board/1) · [/board/2](https://pedros-order-ahead.vercel.app/board/2) | The number in the link. No PIN (shows order numbers only) |
+| Customer ordering | [/](https://pedros-order-ahead-build-challenge.vercel.app/) | Tap **Umhlanga** or **Pinetown** on the first page |
+| Kitchen screen | [/kitchen/1](https://pedros-order-ahead-build-challenge.vercel.app/kitchen/1) · [/kitchen/2](https://pedros-order-ahead-build-challenge.vercel.app/kitchen/2) | The number in the link. PIN: Umhlanga **1111**, Pinetown **2222** |
+| Manager screen | [/manager/1](https://pedros-order-ahead-build-challenge.vercel.app/manager/1) · [/manager/2](https://pedros-order-ahead-build-challenge.vercel.app/manager/2) | The number in the link. PIN: Umhlanga **9111**, Pinetown **9222** |
+| Counter TV (extra) | [/board/1](https://pedros-order-ahead-build-challenge.vercel.app/board/1) · [/board/2](https://pedros-order-ahead-build-challenge.vercel.app/board/2) | The number in the link. No PIN (shows order numbers only) |
 
 The staff links are also under **Staff screens** at the bottom of the first page. The manager PIN also opens the kitchen screen; the kitchen PIN does not open the manager screen.
 

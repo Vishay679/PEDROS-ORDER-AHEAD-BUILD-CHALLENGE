@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { api } from '../api.js'
 import { rands, timeAgo } from '../format.js'
 import { usePolling } from '../hooks/usePolling.js'
+import MyOrders from '../components/MyOrders.jsx'
 
 const STEPS = [
   { status: 'PENDING', label: 'Received' },
@@ -91,6 +92,10 @@ export default function TrackOrder() {
         ))}
         <p className="cart-total"><span>Total to pay</span><strong>{rands(order.total)}</strong></p>
       </section>
+
+      <MyOrders title="Your other orders" excludeToken={token} />
+
+      <Link className="button order-more" to={`/store/${order.store_id}`}>Order something else</Link>
     </main>
   )
 }

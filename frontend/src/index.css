@@ -69,12 +69,27 @@ label input, label select { margin-top: 0.3rem; font-weight: 400; }
 }
 .store-button strong { font-size: 1.3rem; }
 .store-button span { color: var(--muted); }
-.last-order {
-  display: block; padding: 0.9rem 1rem; border-radius: 12px; margin-bottom: 0.5rem;
-  background: #fff3cd; color: var(--ink); text-decoration: none;
-}
+
 .staff-links { margin-top: 2.5rem; color: var(--muted); }
 .staff-links summary { cursor: pointer; }
+
+/* ---------- Your orders (home and tracking pages) ---------- */
+.my-orders { margin: 1.2rem 0; }
+.my-orders h2 { font-size: 1.15rem; margin: 0 0 0.5rem; }
+.my-order {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.75rem;
+  padding: 0.8rem 1rem; margin-bottom: 0.5rem; border-radius: 12px;
+  background: #fff; border: 2px solid var(--line); color: var(--ink); text-decoration: none;
+}
+.my-order-number { font-size: 1.3rem; font-weight: 800; }
+.my-order-details { color: var(--muted); font-size: 0.9rem; }
+.my-order-status { font-weight: 700; font-size: 0.9rem; }
+.my-order.status-preparing { border-color: var(--amber); }
+.my-order.status-preparing .my-order-status { color: var(--amber); }
+.my-order.status-ready { background: var(--green); border-color: var(--green); color: #fff; }
+.my-order.status-ready .my-order-details { color: #e5ffe9; }
+.my-order.status-collected { opacity: 0.55; }
+.order-more { display: block; text-align: center; margin-top: 0.5rem; text-decoration: none; }
 
 /* ---------- Menu & cart ---------- */
 .top-bar { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; }

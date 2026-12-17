@@ -37,9 +37,27 @@ export const saveCustomer = (customer) => write(localStorage, 'customer', custom
 export const loadCheckoutKey = (storeId) => read(localStorage, `checkout-key-${storeId}`, null)
 export const saveCheckoutKey = (storeId, key) => write(localStorage, `checkout-key-${storeId}`, key)
 
-// Her latest order, so the home page can link back to it.
-export const loadLastOrder = () => read(localStorage, 'last-order', null)
-export const saveLastOrder = (order) => write(localStorage, 'last-order', order)
+// Her recent orders on this phone, newest first, so she can track all of
+// them (not just the last one): [{ token, number, storeName, placedAt }].
+// Only the last 24 hours and at most 10 orders are kept.
+const MAX_SAVED_ORDERS = 10
+const KEEP_FOR_MS = 24 * 60 * 60 * 1000
+
+export function loadMyOrders() {
+  const cutoff = Date.now() - KEEP_FOR_MS
+  return read(localStorage, 'my-orders', []).filter((order) => order.placedAt > cutoff)
+}
+
+export function saveMyOrder(order) {
+  const others = loadMyOrders().filter((saved) => saved.token !== order.token)
+  const orders = [{ ...order, placedAt: Date.now() }, ...others].slice(0, MAX_SAVED_ORDERS)
+  write(localStorage, 'my-orders', orders)
+}
+
+// Drop an order the server no longer knows about.
+export function forgetMyOrder(token) {
+  write(localStorage, 'my-orders', loadMyOrders().filter((order) => order.token !== token))
+}
 
 // ---- Staff PIN (only for this browser tab, gone when it is closed) ----
 

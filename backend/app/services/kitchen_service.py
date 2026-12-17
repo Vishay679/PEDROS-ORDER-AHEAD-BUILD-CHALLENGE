@@ -36,7 +36,11 @@ def send_ready_sms(order: Order, store_name: str) -> None:
     print(
         f"[SMS to {order.mobile_number}] Hi {order.customer_name}, "
         f"your Pedros order {order.order_number} is ready to collect "
-        f"at Pedros {store_name}."
+        f"at Pedros {store_name}.",
+        # Write it out straight away. On a server, Python can otherwise
+        # hold printed text in a buffer, so it might show up late (or not
+        # at all) in Vercel's Logs tab.
+        flush=True
     )
 
 
