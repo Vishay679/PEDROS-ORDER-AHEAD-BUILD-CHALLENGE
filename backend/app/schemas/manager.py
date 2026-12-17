@@ -4,6 +4,8 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from app.schemas.common import IdInBody
+
 
 def clean_text(value: str | None) -> str | None:
     """Trim the ends and collapse repeated spaces."""
@@ -34,7 +36,7 @@ class ManagerMenuResponse(BaseModel):
 
 
 class MenuItemCreate(BaseModel):
-    category_id: int = Field(gt=0)
+    category_id: IdInBody
     name: str = Field(min_length=1, max_length=150)
     description: str | None = Field(default=None, max_length=500)
     # Positive, at most 2 decimal places, and below R10 000.

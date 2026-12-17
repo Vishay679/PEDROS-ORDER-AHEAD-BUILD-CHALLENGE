@@ -14,6 +14,7 @@ from fastapi import Depends, Header, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.schemas.common import IdInPath
 from app.core.security import is_locked_out, record_failure, verify_pin
 from app.db.session import get_db
 from app.models import StaffCredential, Store
@@ -41,7 +42,7 @@ def get_client_ip(request: Request) -> str:
 
 
 def get_staff_role(
-    store_id: int,
+    store_id: IdInPath,
     request: Request,
     x_staff_pin: str | None = Header(default=None),
     db: Session = Depends(get_db),

@@ -20,21 +20,48 @@ function write(store, key, value) {
   }
 }
 
+// Saved data can be wrong: left by an older version of the app, edited by
+// hand, or damaged. Using it as-is used to crash the home page (blank
+// screen). So everything below is checked, and anything odd is ignored.
+const isPlainObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
+
 // ---- Kept on Thandi's phone (survives closing the browser) ----
 
 // Cart per store: { "12": 2, "15": 1 }  (menu item id -> quantity)
-export const loadCart = (storeId) => read(localStorage, `cart-${storeId}`, {})
+// Only keeps entries with a numeric id and a whole quantity from 1 to 20
+// (the server's limit).
+export function loadCart(storeId) {
+  const saved = read(localStorage, `cart-${storeId}`, {})
+  if (!isPlainObject(saved)) return {}
+
+  const cart = {}
+  for (const [id, quantity] of Object.entries(saved)) {
+    if (/^\d+$/.test(id) && Number.isInteger(quantity) && quantity > 0) {
+      cart[id] = Math.min(quantity, 20)
+    }
+  }
+  return cart
+}
 export const saveCart = (storeId, cart) => write(localStorage, `cart-${storeId}`, cart)
 
 // Name and number, so she doesn't retype them every lunch break.
-export const loadCustomer = () => read(localStorage, 'customer', { name: '', mobile: '' })
+export function loadCustomer() {
+  const saved = read(localStorage, 'customer', {})
+  return {
+    name: typeof saved?.name === 'string' ? saved.name : '',
+    mobile: typeof saved?.mobile === 'string' ? saved.mobile : '',
+  }
+}
 export const saveCustomer = (customer) => write(localStorage, 'customer', customer)
 
 // The double-tap / retry key for the order being placed right now.
 // It is kept until the order succeeds, so if the signal drops after
 // tapping "Place order", tapping again re-sends the SAME key and the
 // server returns the order it already made instead of a second one.
-export const loadCheckoutKey = (storeId) => read(localStorage, `checkout-key-${storeId}`, null)
+export function loadCheckoutKey(storeId) {
+  const key = read(localStorage, `checkout-key-${storeId}`, null)
+  return typeof key === 'string' ? key : null
+}
 export const saveCheckoutKey = (storeId, key) => write(localStorage, `checkout-key-${storeId}`, key)
 
 // Her recent orders on this phone, newest first, so she can track all of
@@ -44,8 +71,18 @@ const MAX_SAVED_ORDERS = 10
 const KEEP_FOR_MS = 24 * 60 * 60 * 1000
 
 export function loadMyOrders() {
+  const saved = read(localStorage, 'my-orders', [])
+  if (!Array.isArray(saved)) return []
+
   const cutoff = Date.now() - KEEP_FOR_MS
-  return read(localStorage, 'my-orders', []).filter((order) => order.placedAt > cutoff)
+  return saved.filter(
+    (order) =>
+      isPlainObject(order) &&
+      typeof order.token === 'string' &&
+      typeof order.number === 'string' &&
+      typeof order.placedAt === 'number' &&
+      order.placedAt > cutoff,
+  )
 }
 
 export function saveMyOrder(order) {

@@ -1,6 +1,8 @@
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DataError
 
 from app.api import auth, kitchen, manager, menu, orders, stores
 
@@ -10,6 +12,14 @@ app = FastAPI(
     description="Backend API for the Pedros Order Ahead application",
     version="1.0.0"
 )
+
+# Safety net: if a value the database can't store (e.g. a number that is
+# too big) ever gets past validation, answer 400 instead of crashing with
+# a 500. The schemas should catch these first; this is the backup.
+@app.exception_handler(DataError)
+def handle_bad_database_value(request: Request, exc: DataError):
+    return JSONResponse(status_code=400, content={"detail": "Invalid value in request"})
+
 
 # All API routes live under /api, so the React pages (/, /kitchen, /manager)
 # can be served from the same server without clashing.

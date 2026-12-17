@@ -1,20 +1,26 @@
 
 import re
+import unicodedata
 from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.schemas.common import IdInBody
+
 
 # South African mobile numbers: 10 digits starting 06, 07 or 08
 # (or the same number written as +27 / 27 followed by 9 digits).
-SA_MOBILE_PATTERN = re.compile(r"^0[678]\d{8}$")
+# [0-9], not \d: in Python \d also matches digits from other scripts, so
+# "08٢١٢٣٤٥٦٧" (Arabic-Indic digits) used to be accepted and stored.
+SA_MOBILE_PATTERN = re.compile(r"^0[678][0-9]{8}$")
 
 
 class OrderItemCreate(BaseModel):
-    menu_item_id: int = Field(gt=0)
-    quantity: int = Field(gt=0, le=20)
+    menu_item_id: IdInBody
+    # strict: a real whole number only, not "3", 2.0 or true.
+    quantity: int = Field(gt=0, le=20, strict=True)
 
 
 class OrderCreate(BaseModel):
@@ -34,6 +40,10 @@ class OrderCreate(BaseModel):
     @field_validator("customer_name")
     @classmethod
     def validate_customer_name(cls, value: str) -> str:
+        # Phones can type "ë" as "e" + a separate accent mark. NFC joins
+        # them into one letter, so "Zoë" is accepted however it was typed.
+        value = unicodedata.normalize("NFC", value)
+
         # Collapse repeated spaces and trim the ends.
         value = " ".join(value.split())
 
@@ -47,6 +57,10 @@ class OrderCreate(BaseModel):
             raise ValueError(
                 "Name may only contain letters, spaces, hyphens and apostrophes"
             )
+
+        # ...and it must contain at least one letter, so "---" is refused.
+        if not any(char.isalpha() for char in value):
+            raise ValueError("Please enter your first name")
 
         return value
 

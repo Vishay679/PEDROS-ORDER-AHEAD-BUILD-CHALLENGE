@@ -4,6 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from app.schemas.common import IdInPath
 from app.db.session import get_db
 from app.schemas.order import OrderCreate, OrderTrackingResponse
 from app.services.order_service import (
@@ -22,7 +23,7 @@ router = APIRouter(tags=["Orders"])
     status_code=201
 )
 def place_order(
-    store_id: int,
+    store_id: IdInPath,
     order_data: OrderCreate,
     db: Session = Depends(get_db)
 ):

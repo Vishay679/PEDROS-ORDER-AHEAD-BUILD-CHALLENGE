@@ -50,7 +50,7 @@ npm run dev                       # open http://localhost:5173
 cd backend && pytest
 ```
 
-74 tests run on an in-memory SQLite database, so no setup is needed and your real database is never touched. To run them against Postgres instead (this also runs the test that fires 5 identical orders at the same moment), set `TEST_DATABASE_URL` to an **empty** test database first, e.g. `TEST_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/pedros_test`.
+99 tests run on an in-memory SQLite database, so no setup is needed and your real database is never touched. To run them against Postgres instead (this also runs the test that fires 5 identical orders at the same moment), set `TEST_DATABASE_URL` to an **empty** test database first, e.g. `TEST_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/pedros_test`.
 
 ### What is done
 
@@ -62,7 +62,7 @@ cd backend && pytest
 | Two stores kept separate | Done | Shared menu and prices; orders, kitchen, sold out, summary and PINs are per store |
 | Server-side rules (totals, validation, sold out, no double orders) | Done | Total from database prices; every input validated; sold-out refused; idempotency key + row lock stop double orders |
 | Deployed, works on a phone | Done | Vercel Hobby (free) + Supabase (free), one HTTPS link |
-| Automated tests | Done | 74 pytest tests (75 on Postgres), one command |
+| Automated tests | Done | 99 pytest tests (100 on Postgres), one command |
 | Nice-to-haves (list) | Partly | Done: counter TV board, "ready" SMS printed to the server console, beep on the kitchen screen for new orders. Partly: works on patchy data (timeouts, saved cart, safe retries) but there is no full offline mode. Not done: item choices such as a basting |
 
 ### Choices I made
@@ -83,7 +83,7 @@ cd backend && pytest
 
 - Database migrations are not run by the deploy; I run `alembic upgrade head` against Supabase myself before pushing a change that needs one.
 - The free Supabase plan pauses a project after a week with no activity; it needs to be opened in the Supabase dashboard to wake it.
-- The PIN lockout is per IP address, so someone using many IP addresses could still make more guesses (5 per IP every 5 minutes).
+- The PIN lockout is per IP address, so someone using many IP addresses could still make more guesses (5 per IP every 5 minutes). Many wrong PINs sent at exactly the same moment can also slip a few extra guesses in before the lockout starts (9 instead of 5 in my stress test), because they are all checked before any of them is recorded.
 - The demo PINs are in this README on purpose so reviewers can get in. A real store would set its own with `python seed_staff.py <Store> <KITCHEN|MANAGER> <PIN>`.
 - Any store manager can edit the shared menu, which changes it for both stores.
 - No rate limit on placing orders.
