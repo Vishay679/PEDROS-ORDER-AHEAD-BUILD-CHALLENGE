@@ -93,7 +93,7 @@ cd backend && pytest
 
 I confirm that no other person wrote code or prompts for this, that all my AI chats are saved in `.logs/ai/` and summarised in AI_LOG.md, and that I can explain every part of this code.
 
-**Name:** &nbsp;&nbsp; **Date:**
+**Name: Vishay Rajcoomar**  &nbsp;&nbsp; **Date: 18/12/26**
 
 ---
 
