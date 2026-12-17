@@ -68,7 +68,7 @@ to stay true to the python nature of the backend ill use something like sqlalche
 
 AI usage
 
-Ill use AI for the entire frontend react build. and for building the templates and understanding the backend. Ill then use a stronger model like claude code to run tests and try and fault the system, ill then go in and try and break the system on my own. All ai code along the way needs to be vetted before it is pushed to GitHub. 
+Ill use AI for the entire frontend react build. and for building the templates and understanding the backend. Ill then use a stronger model like claude code to run tests and try and fault the system, ill then go in and try and break the system on my own. All ai code along the way needs to be vetted before it is pushed to GitHub.
 
 
 

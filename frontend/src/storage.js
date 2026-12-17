@@ -45,15 +45,10 @@ export function loadCart(storeId) {
 }
 export const saveCart = (storeId, cart) => write(localStorage, `cart-${storeId}`, cart)
 
-// Name and number, so she doesn't retype them every lunch break.
-export function loadCustomer() {
-  const saved = read(localStorage, 'customer', {})
-  return {
-    name: typeof saved?.name === 'string' ? saved.name : '',
-    mobile: typeof saved?.mobile === 'string' ? saved.mobile : '',
-  }
-}
-export const saveCustomer = (customer) => write(localStorage, 'customer', customer)
+// The customer's name and number are NOT saved: checkout starts empty every
+// time, so the next person using a shared or borrowed phone can't see them.
+// An earlier version did save them under "customer", so remove that.
+export const forgetSavedCustomer = () => write(localStorage, 'customer', null)
 
 // The double-tap / retry key for the order being placed right now.
 // It is kept until the order succeeds, so if the signal drops after

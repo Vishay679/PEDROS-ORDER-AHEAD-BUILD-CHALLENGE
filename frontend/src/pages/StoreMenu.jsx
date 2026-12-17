@@ -7,10 +7,9 @@ import { useStores } from '../hooks/useStores.js'
 import {
   loadCart,
   loadCheckoutKey,
-  loadCustomer,
   saveCart,
   saveCheckoutKey,
-  saveCustomer,
+  forgetSavedCustomer,
   saveMyOrder,
 } from '../storage.js'
 
@@ -34,7 +33,8 @@ export default function StoreMenu() {
   const [menuError, setMenuError] = useState(null)
   const [cart, setCart] = useState(() => loadCart(storeId))
   const [showCart, setShowCart] = useState(false)
-  const [customer, setCustomer] = useState(loadCustomer)
+  // Starts empty on purpose: the name and number are never saved on the phone.
+  const [customer, setCustomer] = useState({ name: '', mobile: '' })
   const [placing, setPlacing] = useState(false)
   const [orderError, setOrderError] = useState(null)
   const [picking, setPicking] = useState(null) // item whose choice is being picked
@@ -49,6 +49,7 @@ export default function StoreMenu() {
   }
 
   useEffect(loadMenu, [storeId])
+  useEffect(forgetSavedCustomer, [])
   useEffect(() => saveCart(storeId, cart), [storeId, cart])
 
   // Look up menu items by id, to show cart lines with names and prices.
@@ -94,7 +95,6 @@ export default function StoreMenu() {
 
     setPlacing(true)
     setOrderError(null)
-    saveCustomer(customer)
 
     // Reuse the key from a failed attempt, so a retry can't make a 2nd order.
     let key = loadCheckoutKey(storeId)

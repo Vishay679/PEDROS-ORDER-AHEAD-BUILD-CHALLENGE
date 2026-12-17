@@ -166,7 +166,8 @@ function MenuEditor({ pin, store, lock }) {
   return (
     <section>
       <p className="muted small">
-        Prices and names are shared by all stores. "Sold out" only affects {store.name}.
+        The menu is shared: prices, names and <strong>Off menu (all stores)</strong> change it for
+        every store. <strong>Sold out</strong> only affects {store.name}.
       </p>
 
       <div className="summary-controls">
@@ -227,7 +228,7 @@ function MenuRow({ item, pin, store, onChanged, onError }) {
     <div className={`menu-row ${item.is_active ? '' : 'hidden-item'} ${item.is_available ? '' : 'sold-out-row'}`}>
       <div className="menu-row-name">
         <strong>{item.name}</strong>
-        <span className="muted small">{item.category_name}{item.is_active ? '' : ' · hidden from customers'}</span>
+        <span className="muted small">{item.category_name}{item.is_active ? '' : ' · off the menu at all stores'}</span>
       </div>
 
       <div className="menu-row-price">
@@ -263,11 +264,16 @@ function MenuRow({ item, pin, store, onChanged, onError }) {
           disabled={saving}
           onChange={(e) => {
             const hide = e.target.checked
-            if (hide && !window.confirm(`Hide "${item.name}" from customers at ALL stores?`)) return
+            // Taking a meal off the shared menu affects every store, so ask
+            // first. For "only my store, for today", Sold out is the right tool.
+            const message = hide
+              ? `Take "${item.name}" off the menu at ALL stores?\n\nTo stop selling it at ${store.name} only, use Sold out instead.`
+              : `Put "${item.name}" back on the menu at ALL stores?`
+            if (!window.confirm(message)) return
             send('', 'PATCH', { is_active: !hide })
           }}
         />
-        Hidden
+        Off menu (all stores)
       </label>
     </div>
   )
