@@ -21,6 +21,17 @@ class OrderItemCreate(BaseModel):
     menu_item_id: IdInBody
     # strict: a real whole number only, not "3", 2.0 or true.
     quantity: int = Field(gt=0, le=20, strict=True)
+    # The picked choice, e.g. "Hot", for items that have choices.
+    # The server checks it against the item's real choices.
+    choice: str | None = Field(default=None, max_length=50)
+
+    @field_validator("choice")
+    @classmethod
+    def clean_choice(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        value = " ".join(value.split())
+        return value or None
 
 
 class OrderCreate(BaseModel):
@@ -86,16 +97,20 @@ class OrderCreate(BaseModel):
 
     @model_validator(mode="after")
     def check_duplicate_items(self):
-        item_ids = [item.menu_item_id for item in self.items]
+        # The same item may appear twice only with different choices,
+        # e.g. one 1/4 Chicken "Hot" and one "Mild". The same item with the
+        # same choice must be one line with a bigger quantity.
+        lines = [(item.menu_item_id, item.choice) for item in self.items]
 
-        if len(item_ids) != len(set(item_ids)):
-            raise ValueError("Each menu item may only appear once in an order")
+        if len(lines) != len(set(lines)):
+            raise ValueError("Each menu item (and choice) may only appear once in an order")
 
         return self
 
 
 class OrderItemResponse(BaseModel):
     item_name: str
+    choice: str | None
     quantity: int
     unit_price: Decimal
     subtotal: Decimal

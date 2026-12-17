@@ -1,18 +1,21 @@
 # AI Log
 
-Your own short account of how you worked with AI. Your saved chats in `.logs/ai/` are the evidence; this is where you show your judgement. Honest beats polished.
+I used AI for the entire frontend react build and for building template code for the backend and understanding the backend. I then used a stronger model like claude code to run tests and try and fault the system. Then went in and tried and break the system on my own. All ai code along the way needs to be vetted before it is pushed to GitHub. Saved chats in `.logs/ai/` as the evidence.
 
-**Name:**
+**Vishay Rajcoomar**
 
 ## Tools I used
-
-List every AI tool, even if used once (for example ChatGPT, Claude Code, Copilot autocomplete, Cursor).
-
--
+ChatGPT
+Claude Code
+Copilot Autocomplete
+Google Gemini
 
 ## Sessions
 
 One short entry per AI session. Delete the example.
+
+**Day 1, Claude Chat**
+- 
 
 **Day 1, 09:40, Claude Code (EXAMPLE, DELETE ME)**
 - Asked for: a data model for stores, menu items and orders.

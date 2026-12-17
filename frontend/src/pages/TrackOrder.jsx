@@ -85,8 +85,11 @@ export default function TrackOrder() {
       <section className="receipt">
         <h3>{order.customer_name}'s order</h3>
         {order.items.map((item) => (
-          <p key={item.item_name}>
-            <span>{item.quantity} × {item.item_name}</span>
+          <p key={`${item.item_name}|${item.choice}`}>
+            <span>
+              {item.quantity} × {item.item_name}
+              {item.choice && <span className="choice-tag">{item.choice}</span>}
+            </span>
             <span>{rands(item.subtotal)}</span>
           </p>
         ))}

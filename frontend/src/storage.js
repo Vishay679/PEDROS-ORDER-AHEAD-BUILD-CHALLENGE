@@ -27,17 +27,18 @@ const isPlainObject = (value) => value !== null && typeof value === 'object' && 
 
 // ---- Kept on Thandi's phone (survives closing the browser) ----
 
-// Cart per store: { "12": 2, "15": 1 }  (menu item id -> quantity)
-// Only keeps entries with a numeric id and a whole quantity from 1 to 20
-// (the server's limit).
+// Cart per store: { "12": 2, "15|Hot": 1 }  (cart key -> quantity).
+// The key is the menu item id, plus "|" and the choice for items with
+// choices (see StoreMenu.jsx). Only keeps entries with a valid key and a
+// whole quantity from 1 to 20 (the server's limit).
 export function loadCart(storeId) {
   const saved = read(localStorage, `cart-${storeId}`, {})
   if (!isPlainObject(saved)) return {}
 
   const cart = {}
-  for (const [id, quantity] of Object.entries(saved)) {
-    if (/^\d+$/.test(id) && Number.isInteger(quantity) && quantity > 0) {
-      cart[id] = Math.min(quantity, 20)
+  for (const [key, quantity] of Object.entries(saved)) {
+    if (/^\d+(\|.{1,50})?$/.test(key) && Number.isInteger(quantity) && quantity > 0) {
+      cart[key] = Math.min(quantity, 20)
     }
   }
   return cart

@@ -38,6 +38,7 @@ from app.main import app
 from app.models import (
     MenuCategory,
     MenuItem,
+    MenuItemChoice,
     StaffCredential,
     Store,
     StoreItemAvailability,
@@ -115,11 +116,16 @@ def seed(db):
     quarter = MenuItem(name="1/4 Chicken", price=Decimal("32.99"), category_id=category.id)
     half = MenuItem(name="1/2 Chicken", price=Decimal("64.99"), category_id=category.id)
     retired = MenuItem(name="Old Item", price=Decimal("10.00"), category_id=category.id, is_active=False)
-    db.add_all([quarter, half, retired])
+    # An item with choices: the customer must pick a basting.
+    wings = MenuItem(name="4 Wings", price=Decimal("39.99"), category_id=category.id, choice_label="Basting")
+    db.add_all([quarter, half, retired, wings])
     db.flush()
 
+    for position, basting in enumerate(["Lemon & Herb", "Mild", "Hot"]):
+        db.add(MenuItemChoice(menu_item_id=wings.id, name=basting, position=position))
+
     for store in (umhlanga, pinetown):
-        for item in (quarter, half, retired):
+        for item in (quarter, half, retired, wings):
             db.add(StoreItemAvailability(store_id=store.id, menu_item_id=item.id, is_available=True))
 
     for store, store_key in ((umhlanga, "umhlanga"), (pinetown, "pinetown")):
@@ -138,6 +144,7 @@ def seed(db):
         "quarter": quarter,
         "half": half,
         "retired": retired,
+        "wings": wings,
     }
 
 

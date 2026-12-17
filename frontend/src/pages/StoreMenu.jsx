@@ -16,6 +16,15 @@ import {
 
 const MAX_PER_ITEM = 20 // the server refuses more than this
 
+// Cart keys: "12" for an item without choices, "12|Hot" for 1/4 Chicken
+// with Hot basting. So the same item with two bastings is two cart lines.
+const cartKey = (itemId, choice) => (choice ? `${itemId}|${choice}` : String(itemId))
+
+function parseCartKey(key) {
+  const [id, ...rest] = key.split('|')
+  return { id, choice: rest.length ? rest.join('|') : null }
+}
+
 export default function StoreMenu() {
   const { storeId } = useParams()
   const navigate = useNavigate()
@@ -28,6 +37,7 @@ export default function StoreMenu() {
   const [customer, setCustomer] = useState(loadCustomer)
   const [placing, setPlacing] = useState(false)
   const [orderError, setOrderError] = useState(null)
+  const [picking, setPicking] = useState(null) // item whose choice is being picked
 
   function loadMenu() {
     api(`/stores/${storeId}/menu`)
@@ -49,20 +59,31 @@ export default function StoreMenu() {
   }, [menu])
 
   const cartLines = Object.entries(cart)
-    .map(([id, quantity]) => ({ item: itemsById[id], quantity }))
-    .filter((line) => line.item) // drop items no longer on the menu
+    .map(([key, quantity]) => {
+      const { id, choice } = parseCartKey(key)
+      return { key, item: itemsById[id], choice, quantity }
+    })
+    // Drop lines that no longer match the menu: the item is gone, or its
+    // choice isn't one of the item's choices any more.
+    .filter(({ item, choice }) =>
+      item && (item.choices.length ? item.choices.includes(choice) : choice === null),
+    )
 
   const itemCount = cartLines.reduce((sum, line) => sum + line.quantity, 0)
   // Shown as a guide only: the server works out the real total.
   const estimatedTotal = cartLines.reduce((sum, line) => sum + Number(line.item.price) * line.quantity, 0)
   const hasSoldOut = cartLines.some((line) => !line.item.is_available)
 
-  function changeQuantity(itemId, change) {
+  // How many of an item are in the cart, across all its choices.
+  const countInCart = (itemId) =>
+    cartLines.filter((line) => line.item.id === itemId).reduce((sum, line) => sum + line.quantity, 0)
+
+  function changeQuantity(key, change) {
     setCart((current) => {
-      const quantity = Math.min(MAX_PER_ITEM, (current[itemId] || 0) + change)
+      const quantity = Math.min(MAX_PER_ITEM, (current[key] || 0) + change)
       const next = { ...current }
-      if (quantity <= 0) delete next[itemId]
-      else next[itemId] = quantity
+      if (quantity <= 0) delete next[key]
+      else next[key] = quantity
       return next
     })
   }
@@ -89,7 +110,11 @@ export default function StoreMenu() {
           customer_name: customer.name,
           mobile_number: customer.mobile,
           idempotency_key: key,
-          items: cartLines.map((line) => ({ menu_item_id: line.item.id, quantity: line.quantity })),
+          items: cartLines.map((line) => ({
+            menu_item_id: line.item.id,
+            quantity: line.quantity,
+            choice: line.choice ?? undefined, // left out for items without choices
+          })),
         },
       })
 
@@ -148,11 +173,18 @@ export default function StoreMenu() {
                 {item.description && <p className="muted">{item.description}</p>}
                 <span className="price">{item.is_available ? rands(item.price) : 'Sold out'}</span>
               </div>
-              {item.is_available && (
+              {/* Items with choices open the picker; others add straight away. */}
+              {item.is_available && item.choices.length > 0 && (
+                <div className="add-with-choice">
+                  <button type="button" className="add-button" onClick={() => setPicking(item)}>Add</button>
+                  {countInCart(item.id) > 0 && <span className="muted small">{countInCart(item.id)} in order</span>}
+                </div>
+              )}
+              {item.is_available && item.choices.length === 0 && (
                 <Stepper
-                  quantity={cart[item.id] || 0}
-                  onAdd={() => changeQuantity(item.id, 1)}
-                  onRemove={() => changeQuantity(item.id, -1)}
+                  quantity={cart[cartKey(item.id)] || 0}
+                  onAdd={() => changeQuantity(cartKey(item.id), 1)}
+                  onRemove={() => changeQuantity(cartKey(item.id), -1)}
                 />
               )}
             </div>
@@ -177,18 +209,19 @@ export default function StoreMenu() {
 
             {cartLines.length === 0 && <p className="muted">Your cart is empty.</p>}
 
-            {cartLines.map(({ item, quantity }) => (
-              <div key={item.id} className="cart-line">
+            {cartLines.map(({ key, item, choice, quantity }) => (
+              <div key={key} className="cart-line">
                 <div>
                   <strong>{item.name}</strong>
+                  {choice && <span className="choice-tag">{choice}</span>}
                   {item.is_available
                     ? <span className="muted"> {rands(Number(item.price) * quantity)}</span>
                     : <span className="error"> Sold out, please remove</span>}
                 </div>
                 <Stepper
                   quantity={quantity}
-                  onAdd={() => changeQuantity(item.id, 1)}
-                  onRemove={() => changeQuantity(item.id, -1)}
+                  onAdd={() => changeQuantity(key, 1)}
+                  onRemove={() => changeQuantity(key, -1)}
                 />
               </div>
             ))}
@@ -233,7 +266,61 @@ export default function StoreMenu() {
           </form>
         </div>
       )}
+
+      {picking && (
+        <ChoicePicker
+          item={picking}
+          onCancel={() => setPicking(null)}
+          onAdd={(choice) => {
+            changeQuantity(cartKey(picking.id, choice), 1)
+            setPicking(null)
+          }}
+        />
+      )}
     </main>
+  )
+}
+
+// Bottom sheet for picking an item's choice, e.g. its basting.
+// Nothing is picked at first, so the customer has to choose on purpose.
+function ChoicePicker({ item, onCancel, onAdd }) {
+  const [choice, setChoice] = useState(null)
+  const label = item.choice_label || 'Option'
+
+  return (
+    <div className="sheet-backdrop" onClick={onCancel}>
+      <form
+        className="sheet"
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (choice) onAdd(choice)
+        }}
+      >
+        <div className="sheet-header">
+          <h2>{item.name}</h2>
+          <button type="button" className="link-button" onClick={onCancel}>Cancel</button>
+        </div>
+        <fieldset className="choice-list">
+          <legend>Choose your {label.toLowerCase()}</legend>
+          {item.choices.map((name) => (
+            <label key={name} className={`choice-option ${choice === name ? 'selected' : ''}`}>
+              <input
+                type="radio"
+                name="choice"
+                value={name}
+                checked={choice === name}
+                onChange={() => setChoice(name)}
+              />
+              {name}
+            </label>
+          ))}
+        </fieldset>
+        <button className="button big" type="submit" disabled={!choice}>
+          {choice ? `Add ${choice} · ${rands(item.price)}` : `Choose a ${label.toLowerCase()}`}
+        </button>
+      </form>
+    </div>
   )
 }
 

@@ -157,6 +157,14 @@ class OrderItem(Base):
         nullable=False
     )
 
+    # The choice picked, e.g. "Hot" basting, or None for items without
+    # choices. Saved as text (like item_name) so the order still shows
+    # what was ordered even if the menu's choices change later.
+    choice: Mapped[str | None] = mapped_column(
+        String(50),
+        nullable=True
+    )
+
     quantity: Mapped[int] = mapped_column(
         Integer,
         nullable=False

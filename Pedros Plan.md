@@ -1,6 +1,6 @@
 Pedros Plan
 
-Day 1) Phase 1 - 
+Day 1) Phase 1 -
 
 Problem definition and understanding.
 
@@ -10,7 +10,7 @@ need software to handle the communication between the customer, chef and manager
 
 
 
-Build: Mobile + pc web app (no standalone app). 2 shops and 3 users. 
+Build: Mobile + pc web app (no standalone app). 2 shops and 3 users.
 
 3 users and use cases:
 
@@ -46,7 +46,7 @@ Work on the database and database structure, define the tables and datatypes and
 
 
 
-PostgreSQL + Supabase is the chosen db. postgre has strict data integrity (acid), many different data types, ability for devs to add custom functions, uses MVCC for concurrency so there can be multiple reads and writes concurrently. 
+PostgreSQL + Supabase is the chosen db. postgre has strict data integrity (acid), many different data types, ability for devs to add custom functions, uses MVCC for concurrency so there can be multiple reads and writes concurrently.
 
 it is a relational database which makes sense for this use case since orders are relational. User will place an order and the order will have menu items which can be updated by a manager... using the relational tables also prevent data duplication. there is no need for any intentional duplication in this use case.
 
@@ -66,15 +66,19 @@ to stay true to the python nature of the backend ill use something like sqlalche
 
 
 
+AI usage
+
+Ill use AI for the entire frontend react build. and for building the templates and understanding the backend. Ill then use a stronger model like claude code to run tests and try and fault the system, ill then go in and try and break the system on my own. All ai code along the way needs to be vetted before it is pushed to GitHub. 
 
 
 
 
 
+day 1: backend
 
+day 2: frontend
 
+day 3: testing + video
 
-
-
-
+submit on Friday or Thursday night
 

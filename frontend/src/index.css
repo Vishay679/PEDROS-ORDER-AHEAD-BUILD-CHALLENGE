@@ -140,6 +140,19 @@ label input, label select { margin-top: 0.3rem; font-weight: 400; }
 }
 .sheet-header { display: flex; justify-content: space-between; align-items: center; }
 .sheet-header h2 { margin: 0; }
+.add-with-choice { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; }
+.choice-tag {
+  display: inline-block; margin-left: 0.4rem; padding: 0.05rem 0.5rem; border-radius: 999px;
+  background: #fde7d9; color: var(--red-dark); font-size: 0.8rem; font-weight: 700; vertical-align: middle;
+}
+.choice-list { border: 0; padding: 0; margin: 0.8rem 0; }
+.choice-list legend { font-weight: 700; margin-bottom: 0.5rem; }
+.choice-option {
+  display: flex; align-items: center; gap: 0.75rem; margin: 0 0 0.5rem; padding: 0.85rem 1rem;
+  border: 2px solid var(--line); border-radius: 12px; background: #fff; font-size: 1.05rem; cursor: pointer;
+}
+.choice-option input { width: 1.3rem; height: 1.3rem; margin: 0; accent-color: var(--red); }
+.choice-option.selected { border-color: var(--red); background: #fff3f0; }
 .cart-line { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
 .cart-total { display: flex; justify-content: space-between; font-size: 1.15rem; margin: 0.8rem 0 0.2rem; }
 
@@ -188,6 +201,10 @@ label input, label select { margin-top: 0.3rem; font-weight: 400; }
 .ticket-age.late { color: #fff; background: #b00020; padding: 0.1rem 0.5rem; border-radius: 6px; }
 .ticket-items { list-style: none; padding: 0; margin: 0.4rem 0; font-size: 1.25rem; }
 .ticket-items li { padding: 0.15rem 0; }
+.ticket-choice {
+  display: inline-block; margin-left: 0.5rem; padding: 0.1rem 0.6rem; border-radius: 8px;
+  background: var(--ink); color: #fff; font-size: 1rem; font-weight: 800; text-transform: uppercase;
+}
 .ticket-name { margin: 0.2rem 0 0.6rem; color: var(--muted); }
 .ticket-button {
   width: 100%; min-height: 4rem; border: 0; border-radius: 12px; cursor: pointer;

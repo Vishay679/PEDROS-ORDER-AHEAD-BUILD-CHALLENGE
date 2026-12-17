@@ -11,6 +11,7 @@ from app.models import (
     Store,
     MenuCategory,
     MenuItem,
+    MenuItemChoice,
     StoreItemAvailability,
     Order,
     OrderItem,
@@ -78,10 +79,11 @@ def create_order(
             db.rollback()  # release the store lock
             return existing_order
 
-        # 3. Get the requested menu item IDs.
-        requested_ids = [
+        # 3. Get the requested menu item IDs. A set, because the same item
+        #    can now appear on two lines with different choices.
+        requested_ids = {
             item.menu_item_id for item in order_data.items
-        ]
+        }
 
         # 4. Retrieve active menu items in active categories.
         menu_items = db.scalars(
@@ -121,6 +123,14 @@ def create_order(
             for record in availability_records
         }
 
+        # 6b. Each item's real choices, e.g. {12: {"Mild", "Hot", ...}}.
+        #     Items with no rows here have no choices.
+        choices_by_item = {}
+        for choice in db.scalars(
+            select(MenuItemChoice).where(MenuItemChoice.menu_item_id.in_(requested_ids))
+        ):
+            choices_by_item.setdefault(choice.menu_item_id, set()).add(choice.name)
+
         # 7. Calculate the order using DATABASE prices only.
         #    The browser only sends item IDs and quantities, never prices.
         order_items = []
@@ -137,6 +147,29 @@ def create_order(
                     detail=f"{menu_item.name} is sold out at this store"
                 )
 
+            # The choice must match the item: required and real if the item
+            # has choices, absent if it has none. Choices never change the price.
+            item_choices = choices_by_item.get(menu_item.id)
+            label = (menu_item.choice_label or "option").lower()
+
+            if item_choices and requested_item.choice is None:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Please choose a {label} for {menu_item.name}"
+                )
+
+            if item_choices and requested_item.choice not in item_choices:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"'{requested_item.choice}' is not a {label} for {menu_item.name}"
+                )
+
+            if not item_choices and requested_item.choice is not None:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"{menu_item.name} has no choices"
+                )
+
             quantity = requested_item.quantity
             unit_price = menu_item.price
             subtotal = unit_price * quantity
@@ -147,6 +180,7 @@ def create_order(
                 OrderItem(
                     menu_item_id=menu_item.id,
                     item_name=menu_item.name,
+                    choice=requested_item.choice,
                     quantity=quantity,
                     unit_price=unit_price,
                     subtotal=subtotal

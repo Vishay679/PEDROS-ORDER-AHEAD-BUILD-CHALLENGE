@@ -4,6 +4,7 @@ from app.models.store import Store
 from app.models.menu import (
     MenuCategory,
     MenuItem,
+    MenuItemChoice,
     StoreItemAvailability
 )
 

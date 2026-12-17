@@ -1,5 +1,5 @@
 
-from sqlalchemy import String, Boolean, ForeignKey
+from sqlalchemy import String, Boolean, ForeignKey, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from decimal import Decimal
 from sqlalchemy import Numeric
@@ -78,8 +78,21 @@ class MenuItem(Base):
         nullable=False
     )
 
+    # Item choices (a nice-to-have in the brief), e.g. "Basting".
+    # None = this item has no choices. When set, the customer must pick
+    # exactly one of the item's choices below.
+    choice_label: Mapped[str | None] = mapped_column(
+        String(50),
+        nullable=True
+    )
+
     category: Mapped["MenuCategory"] = relationship(
         back_populates="items"
+    )
+
+    choices: Mapped[list["MenuItemChoice"]] = relationship(
+        back_populates="menu_item",
+        order_by="MenuItemChoice.position"
     )
     
     availability: Mapped[list["StoreItemAvailability"]] = relationship(
@@ -124,3 +137,41 @@ class StoreItemAvailability(Base):
     store: Mapped["Store"] = relationship(back_populates="availability")
 
     menu_item: Mapped["MenuItem"] = relationship(back_populates="availability")
+
+
+class MenuItemChoice(Base):
+    """One option for an item, e.g. "Hot" for the "Basting" of 1/4 Chicken.
+    Choices are free: they never change the price."""
+
+    __tablename__ = "menu_item_choices"
+
+    __table_args__ = (
+        # The same option can't be listed twice for one item.
+        UniqueConstraint(
+            "menu_item_id",
+            "name",
+            name="uq_menu_item_choice_name"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    menu_item_id: Mapped[int] = mapped_column(
+        ForeignKey("menu_items.id"),
+        nullable=False,
+        index=True
+    )
+
+    name: Mapped[str] = mapped_column(
+        String(50),
+        nullable=False
+    )
+
+    # Order the options are shown in (mildest first).
+    position: Mapped[int] = mapped_column(
+        Integer,
+        default=0,
+        nullable=False
+    )
+
+    menu_item: Mapped["MenuItem"] = relationship(back_populates="choices")

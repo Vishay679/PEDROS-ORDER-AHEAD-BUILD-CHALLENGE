@@ -111,7 +111,13 @@ function KitchenScreen({ pin, store, lock }) {
                     </div>
                     <ul className="ticket-items">
                       {order.items.map((item) => (
-                        <li key={item.item_name}><b>{item.quantity}×</b> {item.item_name}</li>
+                        // Same item can appear twice with different choices,
+                        // so the key includes the choice.
+                        <li key={`${item.item_name}|${item.choice}`}>
+                          <b>{item.quantity}×</b> {item.item_name}
+                          {/* Big and coloured, so Sipho bastes it right at a glance */}
+                          {item.choice && <span className="ticket-choice">{item.choice}</span>}
+                        </li>
                       ))}
                     </ul>
                     <p className="ticket-name">{order.customer_name}</p>
